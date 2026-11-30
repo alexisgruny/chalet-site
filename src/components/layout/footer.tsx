@@ -90,6 +90,9 @@ export default function Footer() {
         <a href="/politique-confidentialite" className="hover:text-[#3a4b3c] transition">
           Confidentialité
         </a>
+        <a href="/admin" rel="nofollow" className="hover:text-[#3a4b3c] transition">
+          Espace propriétaire
+        </a>
       </div>
       <p>
         Site réalisé par{" "}

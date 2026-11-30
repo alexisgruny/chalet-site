@@ -5,6 +5,9 @@ import Description from "@/components/section/description";
 import EcoCommitment from "@/components/section/ecoCommitment";
 import CallToAction from "@/components/section/callToAction";
 
+// L'aperçu de la galerie suit les photos choisies dans l'admin.
+export const revalidate = 3600;
+
 export default function Home() {
   return (
     <>

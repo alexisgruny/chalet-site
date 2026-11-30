@@ -1,6 +1,10 @@
 import GalleryClient from "@/components/section/galleryClient";
 import CallToAction from "@/components/section/callToAction";
+import { getGallery } from "@/lib/content";
 import { createPageMetadata } from "@/lib/seo";
+
+// Régénérée au plus toutes les heures, et immédiatement après une modification dans l'admin.
+export const revalidate = 3600;
 
 export const metadata = createPageMetadata({
   title: "Galerie",
@@ -9,10 +13,12 @@ export const metadata = createPageMetadata({
   path: "/galerie",
 });
 
-export default function GaleriePage() {
+export default async function GaleriePage() {
+  const photos = await getGallery();
+
   return (
     <>
-      <GalleryClient />
+      <GalleryClient photos={photos} />
       <CallToAction />
     </>
   );
