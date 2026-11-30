@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState, useTransition } from "react";
 import Image from "next/image";
-import { upload } from "@vercel/blob/client";
+import { uploadPresigned } from "@vercel/blob/client";
 import { ArrowDown, ArrowUp, ImagePlus, Loader2, Star, Trash2 } from "lucide-react";
 import { PHOTO_CATEGORIES, type GalleryPhoto, type PhotoCategory } from "@/lib/galleryDefaults";
 import {
@@ -64,7 +64,7 @@ function Uploader({ onDone }: { onDone: (result: ActionResult) => void }) {
     for (const file of list) {
       try {
         const blob = await compressImage(file);
-        const result = await upload(`galerie/${slugify(file.name)}.jpg`, blob, {
+        const result = await uploadPresigned(`galerie/${slugify(file.name)}.jpg`, blob, {
           access: "public",
           handleUploadUrl: "/api/admin/upload",
           contentType: "image/jpeg",
