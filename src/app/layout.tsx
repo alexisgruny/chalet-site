@@ -58,7 +58,9 @@ const jsonLd = {
       "inLanguage": "fr-FR",
     },
     {
-      "@type": ["LodgingBusiness", "VacationRental"],
+      // Pas de "VacationRental" : réservé aux partenaires de réservation de Google, il exige
+      // coordonnées GPS exactes, identifiant d'annonce, 8 photos… (signalé invalide dans Search Console).
+      "@type": "LodgingBusiness",
       "@id": `${SITE_URL}/#chalet`,
       "name": "Chalet Jaïa",
       "alternateName": BRAND_ALIASES,
