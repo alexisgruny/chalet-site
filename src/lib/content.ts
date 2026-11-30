@@ -1,7 +1,7 @@
 import "server-only";
 import { revalidateTag, unstable_cache } from "next/cache";
 import { getRedis } from "@/lib/calendar";
-import { DEFAULT_GALLERY, type GalleryPhoto } from "@/lib/galleryDefaults";
+import { DEFAULT_GALLERY, withDescriptiveAlts, type GalleryPhoto } from "@/lib/galleryDefaults";
 import { DEFAULT_PRICING, type Pricing } from "@/lib/pricing";
 
 /**
@@ -32,7 +32,7 @@ export const getPricing = unstable_cache(() => readOr<Pricing>(PRICING_KEY, DEFA
 });
 
 export const getGallery = unstable_cache(
-  () => readOr<GalleryPhoto[]>(GALLERY_KEY, DEFAULT_GALLERY),
+  async () => withDescriptiveAlts(await readOr<GalleryPhoto[]>(GALLERY_KEY, DEFAULT_GALLERY)),
   ["gallery"],
   { tags: [GALLERY_TAG], revalidate: 3600 },
 );

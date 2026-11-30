@@ -7,7 +7,7 @@ import { createPageMetadata } from "@/lib/seo";
 export const revalidate = 3600;
 
 export const metadata = createPageMetadata({
-  title: "Galerie",
+  title: "Photos du chalet à Gérardmer",
   description:
     "Découvrez en photos le Chalet Jaïa à Gérardmer : séjour, cuisine, chambres, coin montagne, salle de bain et extérieur.",
   path: "/galerie",

@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 
-export const SITE_URL = "https://chaletjaia.fr";
+// Adresse finale du site : chaletjaia.fr redirige (308) vers www. Les URL canoniques doivent pointer ici.
+export const SITE_URL = "https://www.chaletjaia.fr";
+
+/** Variantes du nom tapées dans Google (déclarées dans les données structurées). */
+export const BRAND_ALIASES = ["Chalet Jaia", "Chalet-Jaia", "ChaletJaia", "Chalet Jaïa Gérardmer"];
 export const SOCIAL_IMAGE = "/chalet-jaia-social.jpg";
 
 type PageMetadata = {

@@ -10,7 +10,7 @@ import { createPageMetadata } from "@/lib/seo";
 export const revalidate = 900;
 
 export const metadata = createPageMetadata({
-  title: "Tarifs",
+  title: "Tarifs de location du chalet à Gérardmer",
   description:
     "Consultez les tarifs de location du Chalet Jaïa à Gérardmer : prix à la semaine et au week-end, équipements inclus et conditions de réservation.",
   path: "/tarifs",

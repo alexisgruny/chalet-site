@@ -112,9 +112,38 @@ export const DEFAULT_GALLERY: GalleryPhoto[] = [...galleryFolders]
       return {
         id: src,
         src,
-        alt: category + " - " + file.replace(/.[^.]+$/, "").replace(/[-_]+/g, " "),
+        alt: category + " - " + file.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " "),
         category,
         ...(FEATURED.has(src) ? { featured: true } : {}),
       };
     }),
   );
+
+const ROOM_DESCRIPTIONS: Record<PhotoCategory, string> = {
+  "Salon & séjour": "Salon et séjour",
+  Cuisine: "Cuisine équipée",
+  Extérieur: "Extérieur",
+  "Chambre du bas": "Chambre du rez-de-chaussée",
+  "Chambre du haut": "Chambre à l'étage",
+  "Coin montagne": "Coin montagne",
+  "Salle de bain": "Salle de bain",
+  Toilettes: "Toilettes",
+  Entrée: "Entrée",
+  "Local technique": "Local à skis et vélos",
+};
+
+/**
+ * Remplace les descriptions automatiques (« Pièce - nom de fichier ») par un texte utile aux
+ * moteurs de recherche et aux lecteurs d'écran. Les descriptions saisies dans l'admin sont conservées.
+ */
+export function withDescriptiveAlts(photos: GalleryPhoto[]): GalleryPhoto[] {
+  const counters = new Map<PhotoCategory, number>();
+  return photos.map((photo) => {
+    const n = (counters.get(photo.category) ?? 0) + 1;
+    counters.set(photo.category, n);
+    const isAutomatic = photo.alt.startsWith(`${photo.category} - `) || photo.alt === `${photo.category} - Chalet Jaïa`;
+    if (!isAutomatic) return photo;
+    const room = ROOM_DESCRIPTIONS[photo.category] ?? photo.category;
+    return { ...photo, alt: `${room} du Chalet Jaïa, chalet à louer à Gérardmer (Vosges) — photo ${n}` };
+  });
+}

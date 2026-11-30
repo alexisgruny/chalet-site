@@ -43,7 +43,7 @@ export default function GalleryClient({ photos }: { photos: GalleryPhoto[] }) {
                         <div className="container-section pb-8 space-y-4">
                             <div className="space-y-2">
                                 <h1 className="text-3xl md:text-5xl font-bold text-white">
-                                    Galerie
+                                    Photos du Chalet Jaïa
                                 </h1>
                                 <p className="text-white/85 text-lg">
                                     Découvrez le Chalet Jaïa pièce par pièce : séjour, cuisine, chambres et espaces de vie.
