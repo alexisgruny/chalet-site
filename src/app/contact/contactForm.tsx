@@ -47,8 +47,13 @@ const INITIAL: FormData = {
 type FieldErrors = Partial<Record<"name" | "email" | "message", string>>;
 
 // ── Page ───────────────────────────────────────────────────────────────────
-export default function ContactPage() {
-  const [form, setForm] = useState<FormData>(INITIAL);
+export default function ContactPage({
+  initialDates,
+}: {
+  /** Dates pré-remplies depuis le calendrier des disponibilités (?arrival=…&departure=…). */
+  initialDates?: { arrival: string; departure: string };
+}) {
+  const [form, setForm] = useState<FormData>({ ...INITIAL, ...initialDates });
   const [status, setStatus] = useState<Status>("idle");
   const [feedback, setFeedback] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -212,7 +217,7 @@ export default function ContactPage() {
                   </div>
                 )}
 
-                <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+                <form id="formulaire" onSubmit={handleSubmit} className="space-y-5 scroll-mt-24" noValidate>
 
                   {/* Nom + Email */}
                   <div className="grid gap-4 sm:grid-cols-2">
