@@ -177,6 +177,9 @@ export default function TarifsPage() {
         </div>
       </section>
 
+      {/* ── Disponibilités ── */}
+      <Availability className="section-beige pt-0" />
+
       {/* ── Ce qui est inclus ── */}
       <section className="section-green">
         <div className="container-section">
@@ -227,9 +230,6 @@ export default function TarifsPage() {
           </div>
         </div>
       </section>
-
-      {/* ── Disponibilités ── */}
-      <Availability className="section-beige pt-0" />
 
       {/* ── CTA ── */}
       <CallToAction hideTarifs />
