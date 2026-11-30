@@ -16,7 +16,7 @@ export default function MentionsLegalesPage() {
         </div>
       </section>
 
-      <section className="section-beige">
+      <section className="bg-white text-[#3a4b3c] py-16">
         <div className="container-section space-y-6">
 
           <div className="card">

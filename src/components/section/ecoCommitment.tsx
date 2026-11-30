@@ -9,32 +9,35 @@ const commitments = [
   "Une borne de recharge pour véhicules électriques.",
 ];
 
-export default function EcoCommitment() {
+/** `tone` : couleur de fond, pour garder l'alternance vert / beige selon la page. */
+export default function EcoCommitment({ tone = "beige" }: { tone?: "beige" | "green" }) {
+  const green = tone === "green";
+  const muted = green ? "text-white/70" : "text-muted";
   return (
-    <section className="section-beige">
+    <section className={green ? "section-green" : "section-beige"}>
       <div className="container-section">
-        <h2 className="title-section-beige">🌿 Notre démarche écoresponsable</h2>
-        <p className="text-muted max-w-3xl">
+        <h2 className={green ? "title-section-green" : "title-section-beige"}>🌿 Notre démarche écoresponsable</h2>
+        <p className={`${muted} max-w-3xl`}>
           Au Chalet Jaïa, nous avons à cœur de réduire notre impact environnemental tout
           en vous offrant un séjour confortable.
         </p>
 
-        <p className="text-[#3a4b3c] font-semibold mt-6 mb-3">
+        <p className={`font-semibold mt-6 mb-3 ${green ? "text-white" : "text-[#3a4b3c]"}`}>
           Pour cela, nous privilégions :
         </p>
         <ul className="grid gap-3 sm:grid-cols-2">
           {commitments.map((commitment) => (
-            <li key={commitment} className="card flex items-start gap-3">
+            <li key={commitment} className={`flex items-start gap-3 ${green ? "card-dark" : "card"}`}>
               <span
                 aria-hidden="true"
-                className="mt-1 h-2 w-2 flex-shrink-0 rounded-full bg-[#3a4b3c]"
+                className={`mt-1 h-2 w-2 flex-shrink-0 rounded-full ${green ? "bg-[#EBE2D6]" : "bg-[#3a4b3c]"}`}
               />
-              <span className="text-body-sm">{commitment}</span>
+              <span className={green ? "text-sm leading-relaxed text-white/85" : "text-body-sm"}>{commitment}</span>
             </li>
           ))}
         </ul>
 
-        <p className="text-muted mt-6 max-w-3xl">
+        <p className={`${muted} mt-6 max-w-3xl`}>
           Chaque geste compte. Nous remercions nos voyageurs de participer à cette
           démarche afin de préserver ensemble la beauté de notre environnement naturel.
         </p>

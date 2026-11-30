@@ -14,11 +14,11 @@ export default function Home() {
       {/* HERO */}
         <Hero />
       {/* BANDEAU INFO*/}
-        <FeaturesBar />
+        <FeaturesBar tone="green" />
       {/* DESCRIPTION */}
-        <Description />
+        <Description tone="beige" />
       {/* DÉMARCHE ÉCORESPONSABLE */}
-        <EcoCommitment />
+        <EcoCommitment tone="green" />
       {/* GALERIE */}
        <GalleryPreview />
       {/* CALL TO ACTION */}
