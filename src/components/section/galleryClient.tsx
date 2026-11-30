@@ -2,134 +2,20 @@
 
 import Image from "next/image";
 import { useMemo, useState } from "react";
+import { PHOTO_CATEGORIES, type GalleryPhoto, type PhotoCategory } from "@/lib/galleryDefaults";
 
-type Category =
-    | "Tout"
-    | "Salon & séjour"
-    | "Cuisine"
-    | "Chambre du bas"
-    | "Chambre du haut"
-    | "Coin montagne"
-    | "Extérieur"
-    | "Salle de bain"
-    | "Toilettes"
-    | "Entrée"
-    | "Local technique";
+type Category = "Tout" | PhotoCategory;
 
-type Photo = {
-    src: string;
-    alt: string;
-    category: Exclude<Category, "Tout">;
-};
+const categories: Category[] = ["Tout", ...PHOTO_CATEGORIES];
 
-const galleryFolders: {
-    directory: string;
-    category: Exclude<Category, "Tout">;
-    files: string[];
-}[] = [
-    {
-        directory: "chambre-bas",
-        category: "Chambre du bas",
-        files: ["chambre4.jpg", "chambre5.jpg", "chambre7.jpg", "IMG-20260908-WA0092.jpg", "IMG-20260908-WA0098.jpg", "IMG-20260908-WA0183 (1).jpg"],
-    },
-    {
-        directory: "chambre-haut",
-        category: "Chambre du haut",
-        files: ["Chambre haut1.jpg", "Chambre haut2.JPG", "Chambre haut3.JPG", "Chambre haut5.jpg", "Chambre haut6.jpg", "chambre6.jpg"],
-    },
-    {
-        directory: "coin-montagne",
-        category: "Coin montagne",
-        files: ["coin montagne1.jpg", "coin montagne2.jpg", "coin montagne3.jpg", "coin montagne5.jpeg", "coin montagne6.jpg", "coin montagne7.jpeg", "coin montagne8.jpeg", "coin montagne9.jpeg", "coin montagne10.jpeg", "coin montagne12.jpg", "coin montagne13.jpg", "coin montagne14.jpg"],
-    },
-    {
-        directory: "cuisine",
-        category: "Cuisine",
-        files: ["cuisine 5.jpg", "cuisine1.jpg", "cuisine3.jpeg", "cuisine6.jpg", "cuisine8.jpg", "cuisine9.jpeg", "cuisine10.jpeg"],
-    },
-    {
-        directory: "entree",
-        category: "Entr\u00e9e",
-        files: ["entr\u00e9e1.jpeg", "entr\u00e9e2.jpg", "entr\u00e9e3.jpeg"],
-    },
-    {
-        directory: "exterieur",
-        category: "Ext\u00e9rieur",
-        files: ["exterieur1.jpg", "exterieur2.jpg", "exterieur3.jpg", "exterieur4.jpg", "exterieur5.jpg", "exterieur6.jpg", "exterieur7.jpg", "exterieur8.jpg", "exterieur9.jpg", "exterieur10.jpg", "exterieur11.jpg", "exterieur12.jpg", "exterieur13.jpg", "exterieur15.jpg", "exterieur16.jpg", "exterieur18.jpg", "exterieur19.jpg", "exterieur20.jpg", "exterieur21.jpg", "exterieur22.jpg", "exterieur24.jpg", "exterieur25.jpg", "exterieur26.jpg", "exterieur28.jpg", "exterieur29.jpg", "exterieur30.jpg"],
-    },
-    {
-        directory: "local-technique",
-        category: "Local technique",
-        files: ["local technique1.jpg", "local technique2.jpg"],
-    },
-    {
-        directory: "salle",
-        category: "Salon & s\u00e9jour",
-        files: ["salle1.jpeg", "salle2.JPG", "salle3.JPG", "salle4.JPG", "salle5.jpg", "salle6.jpg", "salle7.jpg", "salle8.jpg", "salle9.jpg", "salle10.jpg"],
-    },
-    {
-        directory: "salle-de-bain",
-        category: "Salle de bain",
-        files: ["salle de bain1.jpeg", "salle de bain2.jpg", "salle de bain4.jpg", "salle de bain5.jpeg", "salle de bain6.jpeg", "salle de bain8.jpg"],
-    },
-    {
-        directory: "salon",
-        category: "Salon & s\u00e9jour",
-        files: ["salon1.jpeg", "salon2.jpeg", "salon3.jpeg", "salon4.JPG", "salon5.jpeg", "salon6.jpeg", "salon7.jpg", "salon8.jpeg", "salon9.jpg", "salon10.JPG", "salon11.jpeg", "salon12.jpg", "salon13.jpg", "salon14.jpg", "salon15.jpg", "salon16.jpg"],
-    },
-    {
-        directory: "toilette",
-        category: "Toilettes",
-        files: ["toilette-deco-vase-etagere.jpg", "toilette-wc-suspendu-derouleur.jpg"],
-    },
-];
-
-const galleryFolderOrder = [
-    "entree",
-    "salon",
-    "salle",
-    "cuisine",
-    "chambre-bas",
-    "chambre-haut",
-    "coin-montagne",
-    "salle-de-bain",
-    "toilette",
-    "exterieur",
-    "local-technique",
-];
-
-const photos: Photo[] = [...galleryFolders]
-    .sort((a, b) => galleryFolderOrder.indexOf(a.directory) - galleryFolderOrder.indexOf(b.directory))
-    .flatMap(({ directory, category, files }) =>
-    files.map((file) => ({
-        src: "/images/chalet/" + directory + "/" + encodeURIComponent(file),
-        alt: category + " - " + file.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " "),
-        category,
-    })),
-    );
-
-const categories: Category[] = [
-    "Tout",
-    "Salon & séjour",
-    "Cuisine",
-    "Extérieur",
-    "Chambre du bas",
-    "Chambre du haut",
-    "Coin montagne",
-    "Salle de bain",
-    "Toilettes",
-    "Entrée",
-    "Local technique",
-];
-
-export default function GalleryClient() {
+export default function GalleryClient({ photos }: { photos: GalleryPhoto[] }) {
     const [active, setActive] = useState<Category>("Tout");
     const [openIndex, setOpenIndex] = useState<number | null>(null);
 
     const filtered = useMemo(() => {
         if (active === "Tout") return photos;
         return photos.filter((p) => p.category === active);
-    }, [active]);
+    }, [active, photos]);
 
     const open = (i: number) => setOpenIndex(i);
     const close = () => setOpenIndex(null);
@@ -181,7 +67,7 @@ export default function GalleryClient() {
                         aria-label="Filtrer les photos par pièce"
                         className="flex gap-2 overflow-x-auto pb-2 md:flex-wrap md:overflow-visible"
                     >
-                        {categories.map((c) => (
+                        {categories.filter((c) => c === "Tout" || photos.some((p) => p.category === c)).map((c) => (
                             <button
                                 key={c}
                                 type="button"

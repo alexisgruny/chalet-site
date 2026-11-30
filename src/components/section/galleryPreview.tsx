@@ -1,23 +1,24 @@
 import Image from "next/image";
+import { getGallery } from "@/lib/content";
 
-export default function GalleryPreview() {
+export default async function GalleryPreview() {
+    const gallery = await getGallery();
+    const featured = gallery.filter((photo) => photo.featured);
+    // Les photos marquées d'une étoile dans l'admin, complétées par les premières de la galerie.
+    const preview = [...featured, ...gallery.filter((photo) => !photo.featured)].slice(0, 4);
+
     return (
         <section className="section-beige">
             <div className="container-section">
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-4">
-                    {[
-                        "/images/chalet/salon/salon1.jpeg",
-                        "/images/chalet/cuisine/cuisine1.jpg",
-                        "/images/chalet/chambre-haut/Chambre%20haut1.jpg",
-                        "/images/chalet/salle-de-bain/salle%20de%20bain1.jpeg",
-                    ].map((src, i) => (
+                    {preview.map((photo, i) => (
                         <div
-                            key={i}
+                            key={photo.id}
                             className={`aspect-square overflow-hidden rounded-xl group ${i >= 2 ? "hidden md:block" : ""}`}
                         >
                             <Image
-                                src={src}
-                                alt={`Photo du chalet ${i + 1}`}
+                                src={photo.src}
+                                alt={photo.alt}
                                 width={600}
                                 height={600}
                                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"

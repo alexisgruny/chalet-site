@@ -2,9 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import Availability from "@/components/section/availability";
 import CallToAction from "@/components/section/callToAction";
+import { getPricing } from "@/lib/content";
+import { formatEuro } from "@/lib/pricing";
 import { createPageMetadata } from "@/lib/seo";
 
-// Le calendrier des disponibilités est régénéré au plus toutes les 15 min.
+// Régénérée au plus toutes les 15 min, et immédiatement après une modification dans l'admin.
 export const revalidate = 900;
 
 export const metadata = createPageMetadata({
@@ -14,33 +16,6 @@ export const metadata = createPageMetadata({
   path: "/tarifs",
 });
 
-const seasons = [
-  {
-    label: "Basse saison",
-    period: "Hors vacances scolaires",
-    week: "1 280 €",
-    weekend: "450 €",
-    supplement: "183 €/nuit suppl.",
-    highlight: false,
-  },
-  {
-    label: "Moyenne saison",
-    period: "Vacances scolaires",
-    week: "1 480 €",
-    weekend: "496 €",
-    supplement: "211 €/nuit suppl.",
-    highlight: true,
-  },
-  {
-    label: "Haute saison",
-    period: "Noël, Nouvel an, festivités",
-    week: "1 780 €",
-    weekend: "592 €",
-    supplement: "254 €/nuit suppl.",
-    highlight: false,
-  },
-];
-
 const included = [
   "Lits faits à votre arrivée",
   "Linge de maison fourni (serviettes, draps)",
@@ -48,12 +23,6 @@ const included = [
   "Parking privé gratuit",
   "Local vélo / ski sécurisé",
   "Arrivée autonome (code transmis avant votre arrivée) ou accueil personnalisé sur rendez-vous par notre service de conciergerie",
-];
-
-const supplements = [
-  "Forfait ménage de fin de séjour obligatoire : 120 €",
-  "Taxe de séjour en sus (par personne et par nuit)",
-  "Borne de recharge électrique : 25 € le week-end, 45 € la semaine",
 ];
 
 const conditions = [
@@ -95,7 +64,10 @@ const conditions = [
   },
 ];
 
-export default function TarifsPage() {
+export default async function TarifsPage() {
+  const { seasons, cleaningFee, supplements: otherSupplements } = await getPricing();
+  const supplements = [`Forfait ménage de fin de séjour obligatoire : ${formatEuro(cleaningFee)}`, ...otherSupplements];
+
   return (
     <>
       {/* ── Hero ── */}
@@ -128,11 +100,11 @@ export default function TarifsPage() {
         <div className="container-section">
           <h2 className="title-section-beige">Prix selon la saison</h2>
           <p className="text-muted mb-8 max-w-2xl">
-            Linge et Wi-Fi inclus. Forfait ménage de fin de séjour obligatoire : 120 €.
+            Linge et Wi-Fi inclus. Forfait ménage de fin de séjour obligatoire : {formatEuro(cleaningFee)}.
           </p>
 
           <div className="grid gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-3 max-w-5xl mx-auto">
-            {seasons.map(({ label, period, week, weekend, supplement, highlight }) => (
+            {seasons.map(({ label, period, week, weekend, extraNight, highlight }) => (
               <div
                 key={label}
                 className={`card flex flex-col gap-4 ${
@@ -152,13 +124,13 @@ export default function TarifsPage() {
                 <div className="space-y-4 pt-4 border-t border-gray-100">
                   <div className="flex items-baseline justify-between">
                     <span className="text-muted text-sm">Semaine</span>
-                    <span className="text-xl sm:text-2xl font-bold text-[#3a4b3c]">{week}</span>
+                    <span className="text-xl sm:text-2xl font-bold text-[#3a4b3c]">{formatEuro(week)}</span>
                   </div>
                   <div className="flex items-start justify-between gap-4">
                     <span className="text-muted text-sm">Week-end <span className="text-xs">(2 nuits min.)</span></span>
                     <div className="text-right">
-                      <span className="text-lg font-semibold text-[#3a4b3c]">{weekend}</span>
-                      <p className="text-xs text-muted">{supplement}</p>
+                      <span className="text-lg font-semibold text-[#3a4b3c]">{formatEuro(weekend)}</span>
+                      <p className="text-xs text-muted">{formatEuro(extraNight)}/nuit suppl.</p>
                     </div>
                   </div>
                 </div>
