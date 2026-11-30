@@ -1,14 +1,16 @@
+import { toneClasses, type Tone } from "@/lib/tone";
 import Image from "next/image";
 import { getGallery } from "@/lib/content";
 
-export default async function GalleryPreview() {
+/** `tone` : couleur de fond selon la position dans la page (alternance beige / vert). */
+export default async function GalleryPreview({ tone = "beige" }: { tone?: Tone }) {
     const gallery = await getGallery();
     const featured = gallery.filter((photo) => photo.featured);
     // Les photos marquées d'une étoile dans l'admin, complétées par les premières de la galerie.
     const preview = [...featured, ...gallery.filter((photo) => !photo.featured)].slice(0, 4);
 
     return (
-        <section className="section-beige">
+        <section className={toneClasses(tone).section}>
             <div className="container-section">
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-4">
                     {preview.map((photo, i) => (

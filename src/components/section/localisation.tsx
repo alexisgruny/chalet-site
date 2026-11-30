@@ -1,10 +1,13 @@
+import { toneClasses, type Tone } from "@/lib/tone";
 import Link from "next/link";
 
-export default function Localisation() {
+/** `tone` : couleur de fond selon la position dans la page (alternance beige / vert). */
+export default function Localisation({ tone = "beige" }: { tone?: Tone }) {
+  const t = toneClasses(tone);
     return (
-        <section className="section-beige">
+        <section className={t.section}>
             <div className="container-section">
-                <h2 className="title-section-beige">
+                <h2 className={t.title}>
                     Localisation et accès
                 </h2>
 

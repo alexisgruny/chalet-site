@@ -24,31 +24,31 @@ export default function ChaletPage() {
       <HeroChalet />
 
       {/* Presentation du chalet */}
-      <Description />
+      <Description tone="beige" />
 
       {/* Infos essentielles */}
-      <FeaturesBar />
+      <FeaturesBar tone="green" />
 
       {/* Couchages */}
-      <Sleeping />
+      <Sleeping tone="beige" />
 
       {/* Équipements */}
-      <Equipements />
+      <Equipements tone="green" />
 
       {/* Services */}  
-      <Services />
+      <Services tone="beige" />
 
       {/* Localisation */}
-      <Localisation />
+      <Localisation tone="green" />
 
       {/* Activités */}
-      <Activity />
+      <Activity tone="beige" />
 
       {/* faq */}
-      <FAQ />
+      <FAQ tone="green" />
 
       {/* CTA */}
-      <CallToAction />
+      <CallToAction tone="beige" />
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { toneClasses, type Tone } from "@/lib/tone";
 import {
   Baby,
   Bath,
@@ -129,13 +130,15 @@ const amenities: {
   },
 ];
 
-export default function Equipements() {
+/** `tone` : couleur de fond selon la position dans la page (alternance beige / vert). */
+export default function Equipements({ tone = "beige" }: { tone?: Tone }) {
+  const t = toneClasses(tone);
   return (
-    <section className="section-beige">
+    <section className={t.section}>
       <div className="container-section">
         <div className="mb-8 max-w-3xl">
-          <h2 className="title-section-beige">Ce que propose ce logement</h2>
-          <p className="text-muted">
+          <h2 className={t.title}>Ce que propose ce logement</h2>
+          <p className={t.muted}>
             Retrouvez les équipements et attentions prévus pour votre séjour au Chalet Jaïa.
           </p>
         </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { toneClasses, type Tone } from "@/lib/tone";
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 
@@ -22,13 +23,15 @@ const faqs = [
   },
 ];
 
-export default function FAQ() {
+/** `tone` : couleur de fond selon la position dans la page (alternance beige / vert). */
+export default function FAQ({ tone = "beige" }: { tone?: Tone }) {
+  const t = toneClasses(tone);
   const [open, setOpen] = useState<number | null>(null);
 
   return (
-    <section className="bg-[#EBE2D6] text-[#3a4b3c] pt-8 pb-16">
+    <section className={t.section}>
       <div className="container-section">
-        <h2 className="title-section-beige">Questions fréquentes</h2>
+        <h2 className={t.title}>Questions fréquentes</h2>
 
         <div className="grid gap-3 md:grid-cols-2">
           {faqs.map(({ q, a }, i) => (
