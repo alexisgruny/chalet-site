@@ -96,10 +96,10 @@ export default async function TarifsPage() {
       </section>
 
       {/* ── Grille de prix ── */}
-      <section className="section-green">
+      <section className="section-beige">
         <div className="container-section">
-          <h2 className="title-section-green">Prix selon la saison</h2>
-          <p className="text-white/70 mb-8 max-w-2xl">
+          <h2 className="title-section-beige">Prix selon la saison</h2>
+          <p className="text-muted mb-8 max-w-2xl">
             Linge et Wi-Fi inclus. Forfait ménage de fin de séjour obligatoire : {formatEuro(cleaningFee)}.
           </p>
 
@@ -109,7 +109,7 @@ export default async function TarifsPage() {
                 key={label}
                 className={`card flex flex-col gap-4 ${
                   highlight
-                    ? "ring-4 ring-[#EBE2D6] shadow-lg"
+                    ? "ring-2 ring-[#3a4b3c] shadow-lg"
                     : ""
                 }`}
               >
@@ -142,7 +142,7 @@ export default async function TarifsPage() {
             ))}
           </div>
 
-          <p className="mt-6 text-xs text-white/50">
+          <p className="mt-6 text-xs text-[#3a4b3c]/50">
             * Les tarifs sont donnés à titre indicatif et peuvent varier selon les périodes exactes.
             Contactez-nous pour un devis personnalisé.
           </p>
@@ -150,36 +150,36 @@ export default async function TarifsPage() {
       </section>
 
       {/* ── Disponibilités ── */}
-      <Availability />
+      <Availability tone="green" />
 
       {/* ── Ce qui est inclus ── */}
-      <section className="section-green">
+      <section className="section-beige">
         <div className="container-section">
-          <h2 className="title-section-green">Tout est inclus</h2>
-          <p className="text-white/70 mb-8 max-w-2xl">
+          <h2 className="title-section-beige">Tout est inclus</h2>
+          <p className="text-muted mb-8 max-w-2xl">
             Pas de mauvaises surprises : voici ce qui est compris dans chaque séjour.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {included.map((item) => (
               <div key={item} className="flex items-start gap-3">
-                <span className="mt-0.5 flex-shrink-0 h-5 w-5 rounded-full bg-[#EBE2D6]/20 flex items-center justify-center text-[#EBE2D6] text-xs font-bold">
+                <span className="mt-0.5 flex-shrink-0 h-5 w-5 rounded-full bg-[#3a4b3c] flex items-center justify-center text-[#EBE2D6] text-xs font-bold">
                   ✓
                 </span>
-                <span className="text-white/90 text-sm leading-snug">{item}</span>
+                <span className="text-[#3a4b3c] text-sm leading-snug">{item}</span>
               </div>
             ))}
           </div>
 
-          <div className="mt-8 border-t border-white/20 pt-6">
-            <p className="text-white/60 text-xs font-semibold uppercase tracking-wider mb-3">Suppléments</p>
+          <div className="mt-8 border-t border-[#3a4b3c]/15 pt-6">
+            <p className="text-[#3a4b3c]/60 text-xs font-semibold uppercase tracking-wider mb-3">Suppléments</p>
             <div className="flex flex-col gap-2">
               {supplements.map((item) => (
                 <div key={item} className="flex items-start gap-3">
-                  <span className="mt-0.5 flex-shrink-0 h-5 w-5 rounded-full bg-white/10 flex items-center justify-center text-white/60 text-xs">
+                  <span className="mt-0.5 flex-shrink-0 h-5 w-5 rounded-full bg-[#3a4b3c]/10 flex items-center justify-center text-[#3a4b3c]/70 text-xs">
                     +
                   </span>
-                  <span className="text-white/70 text-sm leading-snug">{item}</span>
+                  <span className="text-[#3a4b3c]/75 text-sm leading-snug">{item}</span>
                 </div>
               ))}
             </div>
@@ -188,9 +188,9 @@ export default async function TarifsPage() {
       </section>
 
       {/* ── Conditions ── */}
-      <section className="section-beige">
+      <section className="section-green">
         <div className="container-section">
-          <h2 className="title-section-beige">Conditions de réservation</h2>
+          <h2 className="title-section-green">Conditions de réservation</h2>
 
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {conditions.map(({ title, body }) => (
@@ -204,7 +204,7 @@ export default async function TarifsPage() {
       </section>
 
       {/* ── CTA ── */}
-      <CallToAction hideTarifs />
+      <CallToAction hideTarifs tone="beige" />
     </>
   );
 }

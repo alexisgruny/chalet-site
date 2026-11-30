@@ -90,3 +90,14 @@ body {
 .btn-secondary {
   @apply inline-flex items-center justify-center rounded-full bg-[#EBE2D6] px-6 py-3 text-[#3a4b3c] font-semibold hover:bg-white transition;
 }
+/* ── Footer : prend la couleur opposée au dernier bloc de la page ──
+   Une section portant data-footer-tone="green" (ex. bloc « Réservez » beige) passe le footer en vert. */
+.site-footer {
+  --footer-bg: #EBE2D6;
+  --footer-fg: #3a4b3c;
+}
+
+body:has([data-footer-tone="green"]) .site-footer {
+  --footer-bg: #3a4b3c;
+  --footer-fg: #EBE2D6;
+}

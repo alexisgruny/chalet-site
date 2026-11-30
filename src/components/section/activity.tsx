@@ -1,9 +1,12 @@
-export default function Activity() {
+import { toneClasses, type Tone } from "@/lib/tone";
+/** `tone` : couleur de fond selon la position dans la page (alternance beige / vert). */
+export default function Activity({ tone = "green" }: { tone?: Tone }) {
+  const t = toneClasses(tone);
 return (
 
-<section className="section-green">
+<section className={t.section}>
   <div className="container-section">
-  <h2 className="title-section-green">
+  <h2 className={t.title}>
     Activités autour du chalet
   </h2>
 

@@ -30,6 +30,8 @@ interface Props {
   showContactLink?: boolean;
   /** Variante sans cartes, pour s'intégrer dans un formulaire déjà encadré. */
   compact?: boolean;
+  /** Posé sur une section verte : navigation et légende en clair. */
+  onDark?: boolean;
 }
 
 const WEEKDAYS = ["L", "M", "M", "J", "V", "S", "D"];
@@ -159,6 +161,7 @@ export default function AvailabilityCalendar({
   onChange,
   showContactLink = false,
   compact = false,
+  onDark = false,
 }: Props) {
   const maxOffset = monthsAhead - 2;
   const clampOffset = (value: number) => Math.min(maxOffset, Math.max(0, value));
@@ -193,8 +196,11 @@ export default function AvailabilityCalendar({
   const contactHref =
     arrival && departure ? `/contact?arrival=${arrival}&departure=${departure}#formulaire` : "/contact#formulaire";
 
-  const navButton =
-    "inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#3a4b3c] text-[#EBE2D6] transition hover:opacity-90 disabled:opacity-25";
+  const navButton = `inline-flex h-10 w-10 items-center justify-center rounded-full transition hover:opacity-90 disabled:opacity-25 ${
+    onDark ? "bg-[#EBE2D6] text-[#3a4b3c]" : "bg-[#3a4b3c] text-[#EBE2D6]"
+  }`;
+  // Sur fond vert, les pastilles de légende ont un contour clair pour rester visibles.
+  const chipRing = onDark ? "ring-1 ring-white/60" : "";
 
   return (
     <div>
@@ -209,15 +215,15 @@ export default function AvailabilityCalendar({
         >
           <ChevronLeft size={18} />
         </button>
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-[#3a4b3c]/70">
+        <div className={`flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs ${onDark ? "text-white/80" : "text-[#3a4b3c]/70"}`}>
           <span className="flex items-center gap-1.5">
             <span className="h-3.5 w-3.5 rounded bg-[#EBE2D6] ring-1 ring-[#3a4b3c]/20" /> Libre
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-3.5 w-3.5 rounded bg-[#3a4b3c]/10" /> Occupé
+            <span className={`h-3.5 w-3.5 rounded ${onDark ? "bg-white/25" : "bg-[#3a4b3c]/10"} ${chipRing}`} /> Occupé
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-3.5 w-3.5 rounded bg-[#3a4b3c]" /> Votre séjour
+            <span className={`h-3.5 w-3.5 rounded bg-[#3a4b3c] ${chipRing}`} /> Votre séjour
           </span>
         </div>
         <button
@@ -252,7 +258,7 @@ export default function AvailabilityCalendar({
       {/* Récapitulatif */}
       <div
         className={`mt-5 flex flex-col items-center gap-3 rounded-xl p-4 text-center sm:flex-row sm:justify-between sm:text-left ${
-          compact ? "bg-[#EBE2D6]/50" : "bg-white/70"
+          compact ? "bg-[#EBE2D6]/50" : onDark ? "bg-white" : "bg-white/70"
         }`}
         aria-live="polite"
       >

@@ -1,3 +1,4 @@
+import { toneClasses, type Tone } from "@/lib/tone";
 const services = [
   {
     title: "Conciergerie à la carte",
@@ -35,16 +36,18 @@ const services = [
   },
 ];
 
-export default function Services() {
+/** `tone` : couleur de fond selon la position dans la page (alternance beige / vert). */
+export default function Services({ tone = "green" }: { tone?: Tone }) {
+  const t = toneClasses(tone);
   return (
-    <section className="section-green relative overflow-hidden">
+    <section className={`${t.section} relative overflow-hidden`}>
       {/* Blobs décoratifs pour renforcer l'effet verre */}
-      <div className="pointer-events-none absolute -top-32 -right-32 h-96 w-96 rounded-full bg-white/5 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-32 -left-32 h-96 w-96 rounded-full bg-white/5 blur-3xl" />
+      <div className={`pointer-events-none absolute -top-32 -right-32 h-96 w-96 rounded-full blur-3xl ${t.green ? "bg-white/5" : "bg-[#3a4b3c]/5"}`} />
+      <div className={`pointer-events-none absolute -bottom-32 -left-32 h-96 w-96 rounded-full blur-3xl ${t.green ? "bg-white/5" : "bg-[#3a4b3c]/5"}`} />
 
       <div className="container-section relative">
-        <h2 className="title-section-green">Services</h2>
-        <p className="text-white/70 mb-8 max-w-2xl">
+        <h2 className={t.title}>Services</h2>
+        <p className={`${t.muted} mb-8 max-w-2xl`}>
           Tout est pensé pour que vous n&apos;ayez à vous occuper de rien dès votre arrivée.
         </p>
 
@@ -52,13 +55,13 @@ export default function Services() {
           {services.map(({ title, items }) => (
             <div
               key={title}
-              className="rounded-2xl border border-white/20 bg-white/10 backdrop-blur-sm p-6 space-y-3 shadow-sm"
+              className={`rounded-2xl p-6 space-y-3 shadow-sm ${t.green ? "border border-white/20 bg-white/10 backdrop-blur-sm" : "border border-gray-200 bg-white"}`}
             >
-              <h3 className="font-bold text-white">{title}</h3>
+              <h3 className={`font-bold ${t.panelTitle}`}>{title}</h3>
               <ul className="space-y-2">
                 {items.map((item) => (
-                  <li key={item} className="flex gap-2 text-sm text-white/70">
-                    <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-[#EBE2D6]/50 flex-shrink-0" />
+                  <li key={item} className={`flex gap-2 text-sm ${t.panelText}`}>
+                    <span className={`mt-1.5 h-1.5 w-1.5 rounded-full flex-shrink-0 ${t.dot}`} />
                     {item}
                   </li>
                 ))}

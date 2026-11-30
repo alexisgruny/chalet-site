@@ -82,9 +82,9 @@ export default function LocalisationPage() {
       </section>
 
       {/* ── Adresse + Carte ── */}
-      <section className="section-green">
+      <section className="section-beige">
         <div className="container-section">
-          <h2 className="title-section-green">Où nous trouver</h2>
+          <h2 className="title-section-beige">Où nous trouver</h2>
 
           <div className="grid gap-6 md:grid-cols-2 items-start">
             {/* Adresse */}
@@ -132,18 +132,18 @@ export default function LocalisationPage() {
       </section>
 
       {/* ── Distances ── */}
-      <section className="section-beige">
+      <section className="section-green">
         <div className="container-section">
-          <h2 className="title-section-beige">Distances et temps de trajet depuis le chalet</h2>
+          <h2 className="title-section-green">Distances et temps de trajet depuis le chalet</h2>
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {distances.map(({ lieu, distance, duree }) => (
               <div
                 key={lieu}
-                className="bg-white rounded-2xl p-4 flex flex-col gap-1 shadow-sm"
+                className="bg-white/10 rounded-2xl p-4 flex flex-col gap-1"
               >
-                <p className="font-semibold text-[#3a4b3c] text-sm">{lieu}</p>
-                <div className="flex items-center gap-3 text-[#3a4b3c]/70 text-sm mt-1">
+                <p className="font-semibold text-white text-sm">{lieu}</p>
+                <div className="flex items-center gap-3 text-white/70 text-sm mt-1">
                   {distance && (
                     <span className="flex items-center gap-1">
                       <MapPin className="h-3 w-3" />
@@ -163,9 +163,9 @@ export default function LocalisationPage() {
       </section>
 
       {/* ── Itinéraires ── */}
-      <section className="section-green">
+      <section className="section-beige">
         <div className="container-section">
-          <h2 className="title-section-green">Comment venir</h2>
+          <h2 className="title-section-beige">Comment venir</h2>
 
           <div className="grid gap-6 md:grid-cols-3">
             {itineraires.map(({ icon: Icon, title, content }) => (
@@ -191,23 +191,23 @@ export default function LocalisationPage() {
       </section>
 
       {/* ── Arrivée ── */}
-      <section className="section-beige">
+      <section className="section-green">
         <div className="container-section">
-          <h2 className="title-section-beige">Arrivée au chalet</h2>
+          <h2 className="title-section-green">Arrivée au chalet</h2>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="card space-y-2">
+            <div className="card-dark space-y-2">
               <div className="flex items-center gap-3 mb-3">
-                <KeyRound className="h-5 w-5 text-[#3a4b3c]" />
-                <h3 className="font-bold text-[#3a4b3c]">Arrivée autonome ou accueil personnalisé</h3>
+                <KeyRound className="h-5 w-5 text-[#EBE2D6]" />
+                <h3 className="font-bold text-white">Arrivée autonome ou accueil personnalisé</h3>
               </div>
-              <p className="text-body-sm">
+              <p className="text-white/70 text-sm leading-relaxed">
                 Le chalet est équipé d&apos;une boîte à clés sécurisée. Le code vous sera
                 transmis avant votre arrivée. Notre service de conciergerie peut aussi vous
                 accueillir en personne sur rendez-vous :{" "}
                 <a
                   href="tel:+33788453169"
-                  className="font-semibold text-[#3a4b3c] underline underline-offset-2"
+                  className="text-white underline underline-offset-2"
                 >
                   07 88 45 31 69
                 </a>
@@ -215,23 +215,23 @@ export default function LocalisationPage() {
               </p>
             </div>
 
-            <div className="card space-y-2">
+            <div className="card-dark space-y-2">
               <div className="flex items-center gap-3 mb-3">
-                <Clock className="h-5 w-5 text-[#3a4b3c]" />
-                <h3 className="font-bold text-[#3a4b3c]">Horaires</h3>
+                <Clock className="h-5 w-5 text-[#EBE2D6]" />
+                <h3 className="font-bold text-white">Horaires</h3>
               </div>
-              <p className="text-body-sm">
-                Arrivée dès <strong className="text-[#3a4b3c]">16 h</strong> · Départ à <strong className="text-[#3a4b3c]">10 h</strong>.
+              <p className="text-white/70 text-sm leading-relaxed">
+                Arrivée dès <strong className="text-white">16 h</strong> · Départ à <strong className="text-white">10 h</strong>.
                 Des horaires flexibles peuvent être arrangés selon disponibilité.
               </p>
             </div>
 
-            <div className="card space-y-2">
+            <div className="card-dark space-y-2">
               <div className="flex items-center gap-3 mb-3">
-                <CircleParking className="h-5 w-5 text-[#3a4b3c]" />
-                <h3 className="font-bold text-[#3a4b3c]">Parking</h3>
+                <CircleParking className="h-5 w-5 text-[#EBE2D6]" />
+                <h3 className="font-bold text-white">Parking</h3>
               </div>
-              <p className="text-body-sm">
+              <p className="text-white/70 text-sm leading-relaxed">
                 Parking privé gratuit sur place pour 2 véhicules. Local sécurisé
                 disponible pour vélos et équipements de ski.
               </p>
@@ -239,7 +239,7 @@ export default function LocalisationPage() {
           </div>
 
           <div className="mt-8 text-center">
-            <Link href="/contact" className="btn-primary">
+            <Link href="/contact" className="btn-secondary">
               Contacter les propriétaires
             </Link>
           </div>
@@ -247,7 +247,7 @@ export default function LocalisationPage() {
       </section>
 
       {/* ── CTA ── */}
-      <CallToAction />
+      <CallToAction tone="beige" />
     </>
   );
 }
