@@ -3,7 +3,7 @@ name: Synchro calendriers iCal
 # Vercel Cron (offre Hobby) est limité à une exécution par jour :
 # on appelle donc la route de synchro depuis GitHub Actions toutes les 30 min.
 # Secrets requis (Settings → Secrets and variables → Actions) :
-#   SITE_URL     ex. https://chalet-jaia.vercel.app (sans / final)
+#   SITE_URL     https://www.chaletjaia.fr (adresse finale, sans / ni redirection)
 #   CRON_SECRET  identique à la variable CRON_SECRET sur Vercel
 on:
   schedule:
@@ -22,6 +22,22 @@ jobs:
           SITE_URL: ${{ secrets.SITE_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
-          curl --fail-with-body --silent --show-error --max-time 90 \
+          # Pas de suivi des redirections : curl retirerait l'en-tête Authorization
+          # et un 3xx passerait pour un succès. On exige un 200.
+          status=$(curl --silent --show-error --max-time 90 -o body.json \
+            -w "%{http_code} %{redirect_url}" \
             -H "Authorization: Bearer $CRON_SECRET" \
-            "$SITE_URL/api/cron/sync-calendars"
+            "$SITE_URL/api/cron/sync-calendars")
+          cat body.json; echo
+          code=${status%% *}
+          redirect=${status#* }
+          if [ "$code" != "200" ]; then
+            if [ -n "$redirect" ]; then
+              echo "::error::SITE_URL redirige ($code) vers $redirect : mets à jour le secret SITE_URL avec l'adresse finale (sans le chemin)."
+            elif [ "$code" = "401" ]; then
+              echo "::error::401 : le secret CRON_SECRET de GitHub ne correspond pas à celui de Vercel."
+            else
+              echo "::error::Synchro en échec (HTTP $code)."
+            fi
+            exit 1
+          fi
