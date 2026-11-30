@@ -28,6 +28,8 @@ interface Props {
   onChange?: (selection: Selection) => void;
   /** Affiche le bouton « Demander ces dates » vers /contact (mode vitrine). */
   showContactLink?: boolean;
+  /** Réservation en ligne active : bouton principal vers /reserver, la demande par email devient secondaire. */
+  bookOnline?: boolean;
   /** Variante sans cartes, pour s'intégrer dans un formulaire déjà encadré. */
   compact?: boolean;
   /** Posé sur une section verte : navigation et légende en clair. */
@@ -160,6 +162,7 @@ export default function AvailabilityCalendar({
   initialSelection = EMPTY_SELECTION,
   onChange,
   showContactLink = false,
+  bookOnline = false,
   compact = false,
   onDark = false,
 }: Props) {
@@ -193,6 +196,7 @@ export default function AvailabilityCalendar({
   });
 
   const nights = arrival && departure ? nightsBetween(arrival, departure) : 0;
+  const bookHref = arrival && departure ? `/reserver?arrival=${arrival}&departure=${departure}` : "/reserver";
   const contactHref =
     arrival && departure ? `/contact?arrival=${arrival}&departure=${departure}#formulaire` : "/contact#formulaire";
 
@@ -308,9 +312,20 @@ export default function AvailabilityCalendar({
               <X size={15} /> Effacer
             </button>
           )}
+          {showContactLink && bookOnline && (
+            <Link href={contactHref} className="rounded-full px-3 py-2 text-sm font-semibold text-[#3a4b3c] underline-offset-4 hover:underline">
+              Poser une question
+            </Link>
+          )}
           {showContactLink && (
-            <Link href={contactHref} className="btn-primary min-h-11 text-sm">
-              {arrival && departure ? "Demander ces dates" : "Demander une réservation"}
+            <Link href={bookOnline ? bookHref : contactHref} className="btn-primary min-h-11 text-sm">
+              {bookOnline
+                ? arrival && departure
+                  ? "Réserver ces dates"
+                  : "Réserver en ligne"
+                : arrival && departure
+                  ? "Demander ces dates"
+                  : "Demander une réservation"}
             </Link>
           )}
         </div>

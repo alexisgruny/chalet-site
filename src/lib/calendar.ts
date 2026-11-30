@@ -21,7 +21,13 @@ export interface ExternalCalendar {
   periods: BlockedPeriod[];
 }
 
-const DIRECT_KEY = "calendar:direct";
+/**
+ * Les déploiements de preview partagent la base de production : leurs réservations directes
+ * (tests de paiement, essais dans l'admin) vont dans un espace séparé, pour ne jamais bloquer
+ * de vraies dates ni être exportées vers SuperHote.
+ */
+export const KEY_NAMESPACE = process.env.VERCEL_ENV === "preview" ? "preview:" : "";
+const DIRECT_KEY = `${KEY_NAMESPACE}calendar:direct`;
 const EXTERNAL_PREFIX = "calendar:external:";
 
 let redis: Redis | undefined;
