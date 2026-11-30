@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { invalidateAvailability } from "@/lib/availability";
+import { LAST_SYNC_KEY } from "@/lib/syncTrigger";
 import { parseFeed, type ImportedPeriod } from "@/lib/icalImport";
 import {
   getImportFeeds,
+  getRedis,
   hasBearer,
   saveExternalCalendar,
 } from "@/lib/calendar";
@@ -29,7 +31,8 @@ async function fetchFeed(source: string, url: string): Promise<ImportedPeriod[]>
 
 /**
  * Lit les flux iCal externes (Airbnb, Booking…) et enregistre les dates bloquées.
- * À appeler toutes les 15-30 min avec `Authorization: Bearer $CRON_SECRET`.
+ * Appelée avec `Authorization: Bearer $CRON_SECRET` par GitHub Actions (filet de sécurité) et par
+ * scheduleSyncIfStale() quand le calendrier est affiché et que la dernière synchro a plus de 15 min.
  * Si un flux échoue, la dernière version enregistrée est conservée.
  */
 export async function GET(request: NextRequest) {
@@ -57,7 +60,10 @@ export async function GET(request: NextRequest) {
     }),
   );
 
-  if (results.some((result) => result.ok)) invalidateAvailability();
+  if (results.some((result) => result.ok)) {
+    invalidateAvailability();
+    await getRedis().set(LAST_SYNC_KEY, Date.now());
+  }
 
   const ok = results.every((result) => result.ok);
   return NextResponse.json({ ok, results }, { status: ok ? 200 : 502 });
