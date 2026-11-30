@@ -2,22 +2,22 @@ import "@/styles/globals.css";
 import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/footer";
 import type { Metadata } from "next";
-import { SITE_URL, SOCIAL_IMAGE } from "@/lib/seo";
+import { BRAND_ALIASES, SITE_URL, SOCIAL_IMAGE } from "@/lib/seo";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 
 export const metadata: Metadata = {
   title: {
-    default: "Chalet Jaïa — Location à Gérardmer",
+    default: "Chalet Jaïa — Location de chalet à Gérardmer, Vosges",
     template: "%s — Chalet Jaïa",
   },
   description:
-    "Louez le Chalet Jaïa à Gérardmer : chalet de 83 m² pour 6 personnes, à 8 minutes en voiture du lac et des pistes. Découvrez les équipements, tarifs et disponibilités.",
+    "Louez le Chalet Jaïa, chalet de 83 m² pour 6 personnes à Gérardmer dans les Vosges, à 8 minutes du lac et des pistes. Équipements, tarifs et disponibilités en ligne.",
   metadataBase: new URL(SITE_URL),
   alternates: { canonical: "/" },
   robots: { index: true, follow: true },
   openGraph: {
-    title: "Chalet Jaïa — Location à Gérardmer",
+    title: "Chalet Jaïa — Location de chalet à Gérardmer, Vosges",
     description:
       "Louez le Chalet Jaïa à Gérardmer : chalet de 83 m² pour 6 personnes, à 8 minutes en voiture du lac et des pistes.",
     url: SITE_URL,
@@ -35,34 +35,63 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Chalet Jaïa — Location à Gérardmer",
+    title: "Chalet Jaïa — Location de chalet à Gérardmer, Vosges",
     description:
       "Chalet de 83 m² pour 6 personnes à Gérardmer, à 8 minutes en voiture du lac et des pistes.",
     images: [SOCIAL_IMAGE],
   },
 };
 
+const FACEBOOK_URL = "https://www.facebook.com/share/19bM1jPtwt/";
+
+// Données structurées : le logement (LodgingBusiness) et le site (WebSite, pour le nom affiché
+// dans Google). alternateName couvre les variantes tapées : Chalet Jaia, Chalet-Jaia, ChaletJaia…
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": ["LodgingBusiness", "VacationRental"],
-  "name": "Chalet Jaïa",
-  "description": "Chalet de vacances de 83 m² à Gérardmer, pouvant accueillir jusqu'à 6 personnes, à 8 minutes en voiture du lac et des pistes.",
-  "url": SITE_URL,
-  "image": `${SITE_URL}${SOCIAL_IMAGE}`,
-  "address": {
-    "@type": "PostalAddress",
-    "addressLocality": "Gérardmer",
-    "addressRegion": "Vosges",
-    "postalCode": "88400",
-    "addressCountry": "FR",
-  },
-  "email": "chaletjaia@gmail.com",
-  "amenityFeature": [
-    { "@type": "LocationFeatureSpecification", "name": "WiFi", "value": true },
-    { "@type": "LocationFeatureSpecification", "name": "Borne de recharge électrique", "value": true },
-    { "@type": "LocationFeatureSpecification", "name": "Poêle à pellets", "value": true },
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      "name": "Chalet Jaïa",
+      "alternateName": BRAND_ALIASES,
+      "url": `${SITE_URL}/`,
+      "inLanguage": "fr-FR",
+    },
+    {
+      "@type": ["LodgingBusiness", "VacationRental"],
+      "@id": `${SITE_URL}/#chalet`,
+      "name": "Chalet Jaïa",
+      "alternateName": BRAND_ALIASES,
+      "description":
+        "Chalet de vacances de 83 m² à Gérardmer, dans les Vosges, pour 6 personnes : 2 chambres et un coin montagne, poêle à pellets, à 8 minutes en voiture du lac et des pistes.",
+      "url": `${SITE_URL}/`,
+      "image": [`${SITE_URL}${SOCIAL_IMAGE}`],
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Gérardmer",
+        "addressRegion": "Vosges",
+        "postalCode": "88400",
+        "addressCountry": "FR",
+      },
+      "containedInPlace": { "@type": "Place", "name": "Massif des Vosges" },
+      "email": "chaletjaia@gmail.com",
+      "sameAs": [FACEBOOK_URL],
+      "priceRange": "À partir de 450 € le week-end",
+      "numberOfRooms": 2,
+      "occupancy": { "@type": "QuantitativeValue", "maxValue": 6 },
+      "petsAllowed": false,
+      "checkinTime": "16:00",
+      "checkoutTime": "10:00",
+      "amenityFeature": [
+        { "@type": "LocationFeatureSpecification", "name": "WiFi", "value": true },
+        { "@type": "LocationFeatureSpecification", "name": "Parking privé gratuit", "value": true },
+        { "@type": "LocationFeatureSpecification", "name": "Borne de recharge électrique", "value": true },
+        { "@type": "LocationFeatureSpecification", "name": "Poêle à pellets", "value": true },
+        { "@type": "LocationFeatureSpecification", "name": "Climatisation", "value": true },
+        { "@type": "LocationFeatureSpecification", "name": "Local à skis et vélos", "value": true },
+      ],
+    },
   ],
-  "occupancy": { "@type": "QuantitativeValue", "maxValue": 6 },
 };
 
 export default function RootLayout({

@@ -27,7 +27,7 @@ export default function Hero() {
         <div className="hidden md:flex bg-[#3a4b3c]/80 backdrop-blur-sm w-1/3 h-full items-center justify-center p-12">
           <div className="space-y-4 max-w-md">
             <h1 className="text-5xl font-bold text-white leading-tight">
-              Chalet cosy à la montagne
+              Chalet Jaïa, chalet cosy à Gérardmer
             </h1>
             <p className="text-white/90 text-lg">
               6 personnes • vue panoramique sur les Vosges
@@ -54,7 +54,7 @@ export default function Hero() {
         {/* Mobile : contenu en bas */}
         <div className="md:hidden w-full p-6 pb-12 space-y-3">
           <h1 className="text-3xl font-bold text-white leading-tight">
-            Chalet cosy à la montagne
+            Chalet Jaïa, chalet cosy à Gérardmer
           </h1>
           <p className="text-white/85 text-base">
             6 personnes • vue panoramique sur les Vosges
