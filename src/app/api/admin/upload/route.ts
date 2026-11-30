@@ -1,33 +1,45 @@
-import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
+import { issueSignedToken } from "@vercel/blob";
+import { handleUploadPresigned, type HandleUploadPresignedBody } from "@vercel/blob/client";
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/adminAuth";
 
 const MAX_BYTES = 15 * 1024 * 1024;
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const TOKEN_LIFETIME_MS = 10 * 60 * 1000;
 
-/** Délivre un jeton d'envoi direct vers Vercel Blob, réservé à l'admin connecté. */
+/**
+ * Délivre une URL d'envoi direct vers Vercel Blob, réservée à l'admin connecté.
+ * Mode « presigned » : fonctionne avec l'authentification OIDC des stores Blob récents
+ * (BLOB_STORE_ID, sans BLOB_READ_WRITE_TOKEN).
+ */
 export async function POST(request: Request) {
   if (!(await isAdmin())) {
     return NextResponse.json({ error: "Session expirée : rouvrez votre lien d'accès." }, { status: 401 });
   }
 
-  let body: HandleUploadBody;
+  let body: HandleUploadPresignedBody;
   try {
-    body = (await request.json()) as HandleUploadBody;
+    body = (await request.json()) as HandleUploadPresignedBody;
   } catch {
     return NextResponse.json({ error: "Requête invalide." }, { status: 400 });
   }
 
   try {
-    const result = await handleUpload({
+    const result = await handleUploadPresigned({
       body,
       request,
-      onBeforeGenerateToken: async (pathname) => {
-        if (!(await isAdmin())) throw new Error("Session expirée, reconnectez-vous.");
-        if (!pathname.startsWith("galerie/")) throw new Error("Chemin invalide.");
-        return {
-          allowedContentTypes: ["image/jpeg", "image/png", "image/webp"],
+      getSignedToken: async (pathname) => {
+        if (!pathname.startsWith("galerie/") || pathname.includes("..")) throw new Error("Chemin invalide.");
+        const token = await issueSignedToken({
+          pathname: "galerie/*",
+          operations: ["put"],
+          allowedContentTypes: ALLOWED_TYPES,
           maximumSizeInBytes: MAX_BYTES,
-          addRandomSuffix: true,
+          validUntil: Date.now() + TOKEN_LIFETIME_MS,
+        });
+        return {
+          token,
+          urlOptions: { allowedContentTypes: ALLOWED_TYPES, maximumSizeInBytes: MAX_BYTES, addRandomSuffix: true },
         };
       },
     });
