@@ -8,6 +8,22 @@ export const metadata = createPageMetadata({
   path: "/contact",
 });
 
-export default function ContactPage() {
-  return <ContactForm />;
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+function isValidDay(value: unknown): value is string {
+  if (typeof value !== "string" || !ISO_DAY.test(value)) return false;
+  return new Date(`${value}T00:00:00Z`).toISOString().startsWith(value);
+}
+
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { arrival, departure } = await searchParams;
+  // Dates transmises par le calendrier de /tarifs ; ignorées si invalides.
+  const initialDates =
+    isValidDay(arrival) && isValidDay(departure) && departure > arrival ? { arrival, departure } : undefined;
+
+  return <ContactForm initialDates={initialDates} />;
 }
