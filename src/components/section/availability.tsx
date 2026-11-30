@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getPublicAvailability } from "@/lib/availability";
+import { isPaymentsEnabled } from "@/lib/payments";
 import { toneClasses, type Tone } from "@/lib/tone";
 import AvailabilityCalendar from "./availabilityCalendar";
 
@@ -18,7 +19,7 @@ export default async function Availability({ tone = "beige" }: { tone?: Tone }) 
         </p>
 
         {availability ? (
-          <AvailabilityCalendar ranges={availability.ranges} today={availability.today} showContactLink onDark={t.green} />
+          <AvailabilityCalendar ranges={availability.ranges} today={availability.today} showContactLink bookOnline={isPaymentsEnabled()} onDark={t.green} />
         ) : (
           <>
             <div className="card text-body-sm">

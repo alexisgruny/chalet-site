@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Plus, Save, Trash2 } from "lucide-react";
-import { formatEuro, type Pricing, type Season } from "@/lib/pricing";
+import { formatEuro, type DateRange, type Pricing, type Season } from "@/lib/pricing";
 import { savePricingAction, type ActionResult } from "../../actions";
 
 function AmountField({
@@ -35,6 +35,70 @@ function AmountField({
         />
         <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm text-[#3a4b3c]/50">€</span>
       </div>
+    </div>
+  );
+}
+
+/** Plages de dates d'une saison (utilisées pour calculer le prix des réservations en ligne). */
+function SeasonDates({
+  index,
+  dates,
+  isDefault,
+  onChange,
+}: {
+  index: number;
+  dates: DateRange[];
+  isDefault: boolean;
+  onChange: (dates: DateRange[]) => void;
+}) {
+  return (
+    <div className="space-y-2 border-t border-gray-100 pt-3">
+      <p className="label-field mb-0">Dates de la saison</p>
+      {dates.length === 0 && (
+        <p className="text-xs text-[#3a4b3c]/60">
+          {isDefault
+            ? "Aucune date : cette saison s'applique à toutes les nuits non couvertes par une autre saison."
+            : "Aucune date : cette saison ne sera jamais appliquée aux réservations en ligne."}
+        </p>
+      )}
+      {dates.map((range, i) => (
+        <div key={i} className="flex items-center gap-2">
+          <input
+            type="date"
+            aria-label={`Début de la plage ${i + 1}`}
+            value={range.start}
+            onChange={(e) => onChange(dates.map((r, j) => (j === i ? { ...r, start: e.target.value } : r)))}
+            className="input-field px-2 py-2 text-xs"
+            required
+          />
+          <span className="text-xs text-[#3a4b3c]/50">→</span>
+          <input
+            type="date"
+            aria-label={`Fin de la plage ${i + 1} (jour de départ)`}
+            value={range.end}
+            min={range.start || undefined}
+            onChange={(e) => onChange(dates.map((r, j) => (j === i ? { ...r, end: e.target.value } : r)))}
+            className="input-field px-2 py-2 text-xs"
+            required
+          />
+          <button
+            type="button"
+            onClick={() => onChange(dates.filter((_, j) => j !== i))}
+            className="shrink-0 rounded-full p-2 text-red-700 transition hover:bg-red-50"
+            aria-label={`Supprimer la plage ${i + 1}`}
+          >
+            <Trash2 size={14} />
+          </button>
+        </div>
+      ))}
+      <button
+        type="button"
+        id={`add-dates-${index}`}
+        onClick={() => onChange([...dates, { start: "", end: "" }])}
+        className="inline-flex items-center gap-1 text-xs font-semibold text-[#3a4b3c] hover:underline"
+      >
+        <Plus size={14} /> Ajouter une période
+      </button>
     </div>
   );
 }
@@ -127,6 +191,12 @@ export default function PricingForm({ initial }: { initial: Pricing }) {
               value={season.extraNight}
               onChange={(extraNight) => updateSeason(index, { extraNight })}
             />
+            <SeasonDates
+              index={index}
+              dates={season.dates ?? []}
+              isDefault={index === 0}
+              onChange={(dates) => updateSeason(index, { dates })}
+            />
             <div className="flex items-center justify-between gap-2 border-t border-gray-100 pt-3">
               <label className="flex items-center gap-2 text-sm font-semibold text-[#3a4b3c]">
                 <input
@@ -164,15 +234,39 @@ export default function PricingForm({ initial }: { initial: Pricing }) {
       )}
 
       <div className="card grid gap-6 md:grid-cols-[220px_1fr]">
-        <AmountField
-          id="cleaning"
-          label="Forfait ménage"
-          value={pricing.cleaningFee}
-          onChange={(cleaningFee) => {
-            setDirty(true);
-            setPricing((current) => ({ ...current, cleaningFee }));
-          }}
-        />
+        <div className="space-y-4">
+          <AmountField
+            id="cleaning"
+            label="Forfait ménage"
+            value={pricing.cleaningFee}
+            onChange={(cleaningFee) => {
+              setDirty(true);
+              setPricing((current) => ({ ...current, cleaningFee }));
+            }}
+          />
+          <div>
+            <label htmlFor="deposit" className="label-field">
+              Acompte en ligne
+            </label>
+            <div className="relative">
+              <input
+                id="deposit"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={100}
+                step={1}
+                value={pricing.depositPercent ?? 30}
+                onChange={(e) => {
+                  setDirty(true);
+                  setPricing((current) => ({ ...current, depositPercent: e.target.value === "" ? NaN : Number(e.target.value) }));
+                }}
+                className="input-field pr-9"
+              />
+              <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm text-[#3a4b3c]/50">%</span>
+            </div>
+          </div>
+        </div>
         <div>
           <label htmlFor="supplements" className="label-field">
             Autres suppléments <span className="font-normal text-[#3a4b3c]/40">(un par ligne)</span>
