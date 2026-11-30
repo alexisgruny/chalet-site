@@ -1,9 +1,11 @@
 import Image from "next/image";
 
 
-export default function Description() {
+/** `tone` : couleur de fond, pour garder l'alternance vert / beige selon la page. */
+export default function Description({ tone = "green" }: { tone?: "beige" | "green" }) {
+    const green = tone === "green";
     return (
-        <section className="section-green">
+        <section className={green ? "section-green" : "section-beige"}>
   <div className="container-section">
     <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-center">
 
@@ -21,7 +23,7 @@ export default function Description() {
         />
       </div>
 {/* Texte */}
-      <div className="order-1 md:order-2 text-white space-y-6">
+      <div className={`order-1 md:order-2 space-y-6 ${green ? "text-white" : "text-[#3a4b3c]"}`}>
         <h2 className="text-2xl md:text-3xl font-bold">
           Le Chalet Jaïa, votre refuge de charme à Gérardmer
         </h2>
@@ -41,7 +43,7 @@ export default function Description() {
         </p>
 
         {/* Points clés */}
-        <div className="grid sm:grid-cols-2 gap-2 text-white/90 font-medium pt-2">
+        <div className={`grid sm:grid-cols-2 gap-2 font-medium pt-2 ${green ? "text-white/90" : "text-[#3a4b3c]/85"}`}>
           <div>• 83 m² tout confort</div>
           <div>• 2 chambres + coin montagne</div>
           <div>• Poêle à pellets & climatisation</div>

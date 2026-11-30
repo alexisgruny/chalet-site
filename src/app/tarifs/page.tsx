@@ -96,10 +96,10 @@ export default async function TarifsPage() {
       </section>
 
       {/* ── Grille de prix ── */}
-      <section className="section-beige">
+      <section className="section-green">
         <div className="container-section">
-          <h2 className="title-section-beige">Prix selon la saison</h2>
-          <p className="text-muted mb-8 max-w-2xl">
+          <h2 className="title-section-green">Prix selon la saison</h2>
+          <p className="text-white/70 mb-8 max-w-2xl">
             Linge et Wi-Fi inclus. Forfait ménage de fin de séjour obligatoire : {formatEuro(cleaningFee)}.
           </p>
 
@@ -109,7 +109,7 @@ export default async function TarifsPage() {
                 key={label}
                 className={`card flex flex-col gap-4 ${
                   highlight
-                    ? "ring-2 ring-[#3a4b3c] shadow-lg"
+                    ? "ring-4 ring-[#EBE2D6] shadow-lg"
                     : ""
                 }`}
               >
@@ -142,7 +142,7 @@ export default async function TarifsPage() {
             ))}
           </div>
 
-          <p className="mt-6 text-xs text-[#3a4b3c]/50">
+          <p className="mt-6 text-xs text-white/50">
             * Les tarifs sont donnés à titre indicatif et peuvent varier selon les périodes exactes.
             Contactez-nous pour un devis personnalisé.
           </p>
@@ -150,7 +150,7 @@ export default async function TarifsPage() {
       </section>
 
       {/* ── Disponibilités ── */}
-      <Availability className="section-beige pt-0" />
+      <Availability />
 
       {/* ── Ce qui est inclus ── */}
       <section className="section-green">
