@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { getPublicAvailability } from "@/lib/availability";
+import { scheduleSyncIfStale } from "@/lib/syncTrigger";
 import { toneClasses, type Tone } from "@/lib/tone";
 import AvailabilityCalendar from "./availabilityCalendar";
 
 /** Calendrier des disponibilités (dates importées de SuperHote/Airbnb + réservations directes). */
 export default async function Availability({ tone = "beige" }: { tone?: Tone }) {
   const availability = await getPublicAvailability();
+  scheduleSyncIfStale();
   const t = toneClasses(tone);
 
   return (

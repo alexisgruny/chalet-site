@@ -1,7 +1,9 @@
 name: Synchro calendriers iCal
 
 # Vercel Cron (offre Hobby) est limité à une exécution par jour :
-# on appelle donc la route de synchro depuis GitHub Actions toutes les 30 min.
+# on appelle donc la route de synchro depuis GitHub Actions. En pratique, GitHub espace ces
+# exécutions de plusieurs heures : c'est un filet de sécurité. La fraîcheur est assurée par la
+# synchro à la demande (src/lib/syncTrigger.ts) lors de l'affichage du calendrier.
 # Secrets requis (Settings → Secrets and variables → Actions) :
 #   SITE_URL     https://www.chaletjaia.fr (adresse finale, sans / ni redirection)
 #   CRON_SECRET  identique à la variable CRON_SECRET sur Vercel
