@@ -1,4 +1,5 @@
 import ContactForm from "./contactForm";
+import { getPublicAvailability } from "@/lib/availability";
 import { createPageMetadata } from "@/lib/seo";
 
 export const metadata = createPageMetadata({
@@ -25,5 +26,7 @@ export default async function ContactPage({
   const initialDates =
     isValidDay(arrival) && isValidDay(departure) && departure > arrival ? { arrival, departure } : undefined;
 
-  return <ContactForm initialDates={initialDates} />;
+  const calendar = await getPublicAvailability();
+
+  return <ContactForm initialDates={initialDates} calendar={calendar ?? undefined} />;
 }

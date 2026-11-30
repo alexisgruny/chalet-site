@@ -4,6 +4,8 @@ import Image from "next/image";
 import { useState } from "react";
 import { Mail, Clock, Send, CheckCircle, AlertCircle, ChevronDown } from "lucide-react";
 import CallToAction from "@/components/section/callToAction";
+import AvailabilityCalendar from "@/components/section/availabilityCalendar";
+import type { Range } from "@/lib/stayRange";
 
 // ── Infos propriétaires — à personnaliser ──────────────────────────────────
 const INFOS = [
@@ -49,11 +51,16 @@ type FieldErrors = Partial<Record<"name" | "email" | "message", string>>;
 // ── Page ───────────────────────────────────────────────────────────────────
 export default function ContactPage({
   initialDates,
+  calendar,
 }: {
   /** Dates pré-remplies depuis le calendrier des disponibilités (?arrival=…&departure=…). */
   initialDates?: { arrival: string; departure: string };
+  /** Périodes occupées ; absent si le calendrier est indisponible (on affiche alors des champs date). */
+  calendar?: { ranges: Range[]; today: string };
 }) {
   const [form, setForm] = useState<FormData>({ ...INITIAL, ...initialDates });
+  // Incrémenté après un envoi réussi pour remettre le calendrier à zéro.
+  const [calendarKey, setCalendarKey] = useState(0);
   const [status, setStatus] = useState<Status>("idle");
   const [feedback, setFeedback] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -119,6 +126,7 @@ export default function ContactPage({
         setStatus("success");
         setFeedback(data.message);
         setForm(INITIAL);
+        setCalendarKey((key) => key + 1);
         setFieldErrors({});
       } else {
         setStatus("error");
@@ -287,7 +295,27 @@ export default function ContactPage({
                     />
                   </div>
 
-                  {/* Dates */}
+                  {/* Dates : calendrier des disponibilités, ou champs date si le calendrier est indisponible */}
+                  {calendar ? (
+                    <fieldset>
+                      <legend className="label-field">
+                        Vos dates <span className="text-[#3a4b3c]/40 font-normal">(facultatif)</span>
+                      </legend>
+                      <AvailabilityCalendar
+                        key={calendarKey}
+                        ranges={calendar.ranges}
+                        today={calendar.today}
+                        compact
+                        initialSelection={{
+                          arrival: form.arrival || null,
+                          departure: form.departure || null,
+                        }}
+                        onChange={({ arrival, departure }) =>
+                          setForm((prev) => ({ ...prev, arrival: arrival ?? "", departure: departure ?? "" }))
+                        }
+                      />
+                    </fieldset>
+                  ) : (
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>
                       <label htmlFor="arrival" className="label-field">
@@ -318,6 +346,7 @@ export default function ContactPage({
                       />
                     </div>
                   </div>
+                  )}
 
                   {/* Nombre de voyageurs */}
                   <div>

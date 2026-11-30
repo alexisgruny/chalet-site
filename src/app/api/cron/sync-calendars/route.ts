@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { invalidateAvailability } from "@/lib/availability";
 import { parseFeed, type ImportedPeriod } from "@/lib/icalImport";
 import {
   getImportFeeds,
@@ -55,6 +56,8 @@ export async function GET(request: NextRequest) {
       }
     }),
   );
+
+  if (results.some((result) => result.ok)) invalidateAvailability();
 
   const ok = results.every((result) => result.ok);
   return NextResponse.json({ ok, results }, { status: ok ? 200 : 502 });

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { invalidateAvailability } from "@/lib/availability";
 import {
   addDirectBooking,
   deleteDirectBooking,
@@ -75,6 +76,7 @@ export async function POST(request: NextRequest) {
     }
 
     const booking = await addDirectBooking({ start, end, note: note?.trim() || undefined });
+    invalidateAvailability();
     return NextResponse.json({ booking }, { status: 201 });
   } catch (error) {
     return serverError(error);
@@ -90,6 +92,7 @@ export async function DELETE(request: NextRequest) {
 
   try {
     const deleted = await deleteDirectBooking(id);
+    if (deleted) invalidateAvailability();
     return deleted
       ? NextResponse.json({ ok: true })
       : NextResponse.json({ error: "Réservation introuvable." }, { status: 404 });
