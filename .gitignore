@@ -46,3 +46,9 @@ next-env.d.ts
 /a-convertir/
 /raw-photos-originals/
 *.xlsx
+
+# Photos brutes : à exporter en JPEG puis `npm run images:optimize`
+public/**/*.dng
+public/**/*.DNG
+public/**/*.heic
+public/**/*.HEIC
