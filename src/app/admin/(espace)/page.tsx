@@ -5,6 +5,7 @@ import { getDirectBookings, getExternalCalendars } from "@/lib/calendar";
 import { getGalleryFresh, getPricingFresh } from "@/lib/content";
 import { parisToday } from "@/lib/icalImport";
 import { formatEuro } from "@/lib/pricing";
+import SyncAlert from "./syncAlert";
 
 const dateTime = new Intl.DateTimeFormat("fr-FR", {
   timeZone: "Europe/Paris",
@@ -54,6 +55,7 @@ export default async function AdminHome() {
 
   return (
     <div className="space-y-8">
+      <SyncAlert />
       <div>
         <h1 className="text-2xl md:text-3xl font-bold text-[#3a4b3c]">Bonjour 👋</h1>
         <p className="text-muted mt-1">Que souhaitez-vous modifier sur le site&nbsp;?</p>
