@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { invalidateAvailability } from "@/lib/availability";
 import { LAST_SYNC_KEY } from "@/lib/syncTrigger";
+import { recordSyncOutcomes } from "@/lib/syncHealth";
 import { parseFeed, type ImportedPeriod } from "@/lib/icalImport";
 import {
   getImportFeeds,
@@ -44,7 +45,11 @@ export async function GET(request: NextRequest) {
   try {
     feeds = getImportFeeds();
   } catch (error) {
-    return NextResponse.json({ error: (error as Error).message }, { status: 500 });
+    const message = (error as Error).message;
+    await recordSyncOutcomes([{ source: "configuration", ok: false, error: message }], { prune: false }).catch(
+      (alertError) => console.error("[sync-calendars] suivi des pannes :", alertError),
+    );
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 
   const results = await Promise.all(
@@ -63,6 +68,12 @@ export async function GET(request: NextRequest) {
   if (results.some((result) => result.ok)) {
     invalidateAvailability();
     await getRedis().set(LAST_SYNC_KEY, Date.now());
+  }
+
+  try {
+    await recordSyncOutcomes([...results, { source: "configuration", ok: true }]);
+  } catch (error) {
+    console.error("[sync-calendars] suivi des pannes :", error);
   }
 
   const ok = results.every((result) => result.ok);

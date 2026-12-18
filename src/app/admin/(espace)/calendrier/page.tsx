@@ -5,6 +5,7 @@ import { parisToday } from "@/lib/icalImport";
 import { nightsBetween } from "@/lib/stayRange";
 import BookingForm from "./bookingForm";
 import DeleteBookingButton from "./deleteBookingButton";
+import SyncAlert from "../syncAlert";
 
 const dayFormatter = new Intl.DateTimeFormat("fr-FR", {
   weekday: "short",
@@ -50,6 +51,7 @@ export default async function CalendarAdmin() {
 
   return (
     <div className="space-y-8">
+      <SyncAlert />
       <div>
         <h1 className="text-2xl md:text-3xl font-bold text-[#3a4b3c]">Calendrier</h1>
         <p className="text-muted mt-1 max-w-2xl">
@@ -88,7 +90,7 @@ export default async function CalendarAdmin() {
       <section className="card">
         <h2 className="text-lg font-bold text-[#3a4b3c]">Réservations Airbnb / SuperHote</h2>
         <p className="text-body-sm mb-4">
-          Importées automatiquement depuis SuperHote (mises à jour dès qu'un visiteur consulte le calendrier, au plus toutes les 15 minutes) : pour les modifier, passez par SuperHote.
+          Importées automatiquement depuis SuperHote (mises à jour dès qu&apos;un visiteur consulte le calendrier, au plus toutes les 15 minutes) : pour les modifier, passez par SuperHote.
         </p>
         <p className="mb-4 inline-flex items-center gap-1.5 text-xs text-[#3a4b3c]/60">
           <RefreshCw size={12} />
