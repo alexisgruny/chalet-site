@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  experimental: {
+    // Un layout racine par langue : la page 404 commune passe donc par app/global-not-found.tsx.
+    globalNotFound: true,
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     // Photos ajoutées depuis l'espace propriétaire (Vercel Blob).

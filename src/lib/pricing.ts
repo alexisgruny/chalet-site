@@ -1,3 +1,5 @@
+import type { Lang } from "@/lib/i18n";
+
 /** Tarifs du chalet, modifiables depuis l'admin. Montants en euros. */
 
 export interface Season {
@@ -30,10 +32,11 @@ export const DEFAULT_PRICING: Pricing = {
 };
 
 const euro = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
+const euroEn = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 });
 
-/** 1280 → « 1 280 € » */
-export function formatEuro(amount: number): string {
-  return `${euro.format(amount)} €`;
+/** 1280 → « 1 280 € » en français, « €1,280 » en anglais. */
+export function formatEuro(amount: number, lang: Lang = "fr"): string {
+  return lang === "en" ? `€${euroEn.format(amount)}` : `${euro.format(amount)} €`;
 }
 
 const MAX_AMOUNT = 100_000;

@@ -1,10 +1,12 @@
 import { toneClasses, type Tone } from "@/lib/tone";
 import Image from "next/image";
 import { getGallery } from "@/lib/content";
+import { localizeAlts } from "@/lib/galleryDefaults";
+import type { Lang } from "@/lib/i18n";
 
 /** `tone` : couleur de fond selon la position dans la page (alternance beige / vert). */
-export default async function GalleryPreview({ tone = "beige" }: { tone?: Tone }) {
-    const gallery = await getGallery();
+export default async function GalleryPreview({ tone = "beige", lang }: { tone?: Tone; lang: Lang }) {
+    const gallery = localizeAlts(await getGallery(), lang);
     const featured = gallery.filter((photo) => photo.featured);
     // Les photos marquées d'une étoile dans l'admin, complétées par les premières de la galerie.
     const preview = [...featured, ...gallery.filter((photo) => !photo.featured)].slice(0, 4);
