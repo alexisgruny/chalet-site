@@ -1,4 +1,23 @@
+import type { Lang, Translations } from "@/lib/i18n";
+import { ROUTES } from "@/lib/routes";
 import type { Tone } from "@/lib/tone";
+
+const TEXTS: Translations<{ title: string; body: string; contact: string; rates: string; note: string }> = {
+  fr: {
+    title: "Et si le Chalet Jaïa devenait votre refuge à Gérardmer\u00a0?",
+    body: "Un lieu calme, chaleureux et pensé pour se retrouver en famille ou entre amis. Écrivez-nous simplement, nous vous répondrons personnellement.",
+    contact: "Demander une réservation",
+    rates: "Voir les tarifs",
+    note: "Échange direct avec les propriétaires • Réponse rapide",
+  },
+  en: {
+    title: "What if Chalet Jaïa became your hideaway in Gérardmer?",
+    body: "A quiet, cosy place designed for spending time together with family or friends. Just drop us a line and we will reply to you personally.",
+    contact: "Request a booking",
+    rates: "See the rates",
+    note: "Direct contact with the owners • Quick reply",
+  },
+};
 
 /**
  * Bloc « Réservez » de fin de page. `tone` = couleur de la section ; la carte intérieure prend
@@ -9,12 +28,15 @@ export default function CallToAction({
   hideContact = false,
   hideTarifs = false,
   tone = "green",
+  lang,
 }: {
   hideContact?: boolean;
   hideTarifs?: boolean;
   tone?: Tone;
+  lang: Lang;
 }) {
   const onBeige = tone === "beige";
+  const texts = TEXTS[lang];
 
   return (
     <section className={onBeige ? "section-beige" : "section-green"} data-footer-tone={onBeige ? "green" : "beige"}>
@@ -36,40 +58,39 @@ export default function CallToAction({
               <h2
                 className={`text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight ${onBeige ? "text-white" : "text-[#3a4b3c]"}`}
               >
-                Et si le Chalet Jaïa devenait votre refuge à Gérardmer&nbsp;?
+                {texts.title}
               </h2>
               <p
                 className={`mt-3 text-base sm:text-lg leading-relaxed max-w-2xl ${onBeige ? "text-white/80" : "text-[#3a4b3c]/80"}`}
               >
-                Un lieu calme, chaleureux et pensé pour se retrouver en famille ou entre amis. Écrivez-nous simplement,
-                nous vous répondrons personnellement.
+                {texts.body}
               </p>
             </div>
 
             <div className="lg:col-span-4">
               <div className="flex flex-col sm:flex-row lg:flex-col gap-3">
                 {!hideContact && (
-                  <a href="/contact" className={onBeige ? "btn-secondary" : "btn-primary"}>
-                    Demander une réservation
+                  <a href={ROUTES.contact[lang]} className={onBeige ? "btn-secondary" : "btn-primary"}>
+                    {texts.contact}
                   </a>
                 )}
 
                 {!hideTarifs && (
                   <a
-                    href="/tarifs"
+                    href={ROUTES.pricing[lang]}
                     className={`inline-flex items-center justify-center rounded-full border px-6 py-3 font-medium transition ${
                       onBeige
                         ? "border-white/30 text-white hover:bg-white/10"
                         : "border-[#3a4b3c]/25 text-[#3a4b3c] hover:bg-[#3a4b3c]/10"
                     }`}
                   >
-                    Voir les tarifs
+                    {texts.rates}
                   </a>
                 )}
               </div>
 
               <p className={`mt-3 text-xs ${onBeige ? "text-white/60" : "text-[#3a4b3c]/60"}`}>
-                Échange direct avec les propriétaires • Réponse rapide
+                {texts.note}
               </p>
             </div>
           </div>

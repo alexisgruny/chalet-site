@@ -13,14 +13,16 @@ Site vitrine pour la location du Chalet Jaïa à Gérardmer (Vosges). Construit 
 
 ## Pages
 
-| Route | Description |
-|---|---|
-| `/` | Accueil |
-| `/chalet` | Présentation du chalet |
-| `/galerie` | Galerie photos |
-| `/tarifs` | Tarifs par saison |
-| `/localisation` | Accès et carte |
-| `/contact` | Formulaire de contact |
+| Français | Anglais | Description |
+|---|---|---|
+| `/` | `/en` | Accueil |
+| `/chalet` | `/en/chalet` | Présentation du chalet |
+| `/galerie` | `/en/gallery` | Galerie photos |
+| `/tarifs` | `/en/rates` | Tarifs par saison |
+| `/localisation` | `/en/location` | Accès et carte |
+| `/contact` | `/en/contact` | Formulaire de contact |
+| `/mentions-legales` | `/en/legal-notice` | Mentions légales |
+| `/politique-confidentialite` | `/en/privacy-policy` | Confidentialité |
 
 ## Installation
 
@@ -61,38 +63,36 @@ Tant que le domaine du chalet n'est pas acheté et vérifié dans Resend, utilis
 ## Mettre à jour le contenu
 
 ### Textes
-Chaque page est dans `src/app/[page]/page.tsx`. Les données (tarifs, distances, FAQ…) sont définies en haut de chaque fichier sous forme de tableaux — facile à modifier sans toucher au HTML.
+Les textes sont en haut de chaque composant (`src/components/page/` et `src/components/section/`), dans un objet `TEXTS` avec une partie `fr` et une partie `en` — facile à modifier sans toucher au HTML. Penser à modifier les deux langues.
+
+Les titres et descriptions pour Google sont dans les fichiers `page.tsx` de `src/app/(fr)/` et `src/app/en/`. Les pages légales anglaises sont traduites à part, dans `src/app/en/legal-notice/` et `src/app/en/privacy-policy/`.
+
+Les textes de tarifs saisis dans l'admin (noms de saisons, périodes, suppléments) sont en français. Leur traduction est dans `src/lib/translatePricing.ts` : un texte absent de cette liste reste en français sur la version anglaise. Changer seulement un prix ne demande rien.
 
 ### Photos
 Remplacer les images dans `public/images/chalet/`. Idéalement en **WebP**, compressées à moins de 200 KB par image.
 
 ### Domaine
 Quand le domaine est finalisé, mettre à jour :
-- `metadataBase` dans `src/app/layout.tsx`
-- L'URL dans `src/app/robots.ts`
+- `SITE_URL` dans `src/lib/seo.ts`
 - Vérifier le domaine dans Resend, configurer ses enregistrements DNS et mettre à jour `RESEND_FROM_EMAIL` dans les variables d'environnement
 
 ## Structure
 
 ```
 src/
-├── app/                  # Pages et API routes
-│   ├── api/contact/      # Endpoint formulaire de contact
-│   ├── chalet/
-│   ├── contact/
-
-│   ├── galerie/
-│   ├── localisation/
-│   ├── tarifs/
-│   ├── layout.tsx        # Layout global + métadonnées
-│   ├── loading.tsx       # Page de chargement
-│   ├── not-found.tsx     # Page 404
-│   └── error.tsx         # Page d'erreur
+├── app/
+│   ├── (fr)/             # Pages françaises et espace propriétaire (/admin)
+│   ├── en/               # Pages anglaises
+│   ├── api/              # Contact, calendriers, admin
+│   └── global-not-found.tsx  # Page 404
 ├── components/
-│   ├── layout/           # Navbar, Footer
+│   ├── layout/           # Structure commune, Navbar, Footer
+│   ├── page/             # Contenu des pages, commun aux deux langues
 │   └── section/          # Composants de sections
 ├── lib/
-│   └── routes.ts         # Liens de navigation
+│   ├── i18n.ts           # Langues du site
+│   └── routes.ts         # Adresses FR / EN et liens de navigation
 └── styles/
     └── globals.css       # Classes utilitaires Tailwind
 ```

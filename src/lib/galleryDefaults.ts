@@ -1,3 +1,5 @@
+import type { Lang } from "@/lib/i18n";
+
 /** Photos d'origine du site (dossier public/images/chalet), utilisées tant que la galerie n'a pas été modifiée dans l'admin. */
 
 export const PHOTO_CATEGORIES = [
@@ -145,5 +147,34 @@ export function withDescriptiveAlts(photos: GalleryPhoto[]): GalleryPhoto[] {
     if (!isAutomatic) return photo;
     const room = ROOM_DESCRIPTIONS[photo.category] ?? photo.category;
     return { ...photo, alt: `${room} du Chalet Jaïa, chalet à louer à Gérardmer (Vosges) — photo ${n}` };
+  });
+}
+
+/** Noms des pièces dans la galerie anglaise (l'admin et les données enregistrées restent en français). */
+export const CATEGORY_LABELS_EN: Record<PhotoCategory, string> = {
+  "Salon & séjour": "Living room",
+  Cuisine: "Kitchen",
+  Extérieur: "Outdoors",
+  "Chambre du bas": "Ground-floor bedroom",
+  "Chambre du haut": "Upstairs bedroom",
+  "Coin montagne": "Mountain nook",
+  "Salle de bain": "Bathroom",
+  Toilettes: "Toilet",
+  Entrée: "Entrance",
+  "Local technique": "Ski and bike storage",
+};
+
+/**
+ * Descriptions des photos dans la langue de la page. Celles saisies dans l'admin sont en français :
+ * la version anglaise décrit donc chaque photo d'après sa pièce.
+ */
+export function localizeAlts(photos: GalleryPhoto[], lang: Lang): GalleryPhoto[] {
+  if (lang === "fr") return photos;
+  const counters = new Map<PhotoCategory, number>();
+  return photos.map((photo) => {
+    const n = (counters.get(photo.category) ?? 0) + 1;
+    counters.set(photo.category, n);
+    const room = CATEGORY_LABELS_EN[photo.category] ?? "Photo";
+    return { ...photo, alt: `${room} at Chalet Jaïa, holiday chalet to rent in Gérardmer (Vosges, France) — photo ${n}` };
   });
 }

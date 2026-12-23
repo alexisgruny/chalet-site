@@ -1,5 +1,52 @@
+import type { Lang, Translations } from "@/lib/i18n";
+import { ROUTES } from "@/lib/routes";
+
+const TEXTS: Translations<{
+  tagline: string;
+  contactForm: string;
+  facebook: string;
+  navigation: string;
+  gallery: string;
+  rates: string;
+  contactUs: string;
+  legal: string;
+  privacy: string;
+  ownerArea: string;
+  madeBy: string;
+}> = {
+  fr: {
+    tagline:
+      "Chalet chaleureux à Gérardmer, idéal pour se retrouver en famille ou entre amis, au cœur des Vosges.",
+    contactForm: "Formulaire de contact",
+    facebook: "Suivez-nous sur Facebook",
+    navigation: "Navigation",
+    gallery: "Galerie",
+    rates: "Tarifs",
+    contactUs: "Nous contacter",
+    legal: "Mentions légales",
+    privacy: "Confidentialité",
+    ownerArea: "Espace propriétaire",
+    madeBy: "Site réalisé par",
+  },
+  en: {
+    tagline:
+      "A cosy chalet in Gérardmer, ideal for spending time together with family or friends, in the heart of the Vosges.",
+    contactForm: "Contact form",
+    facebook: "Follow us on Facebook",
+    navigation: "Navigation",
+    gallery: "Gallery",
+    rates: "Rates",
+    contactUs: "Contact us",
+    legal: "Legal notice",
+    privacy: "Privacy",
+    ownerArea: "Owner area",
+    madeBy: "Website by",
+  },
+};
+
 /** Couleurs pilotées par .site-footer (globals.css) : beige par défaut, vert quand la page le demande. */
-export default function Footer() {
+export default function Footer({ lang }: { lang: Lang }) {
+  const texts = TEXTS[lang];
   return (
     <footer className="site-footer bg-(--footer-bg) text-(--footer-fg) pt-16 pb-4">
   <div className="container-section pt-12 pb-2">
@@ -12,7 +59,7 @@ export default function Footer() {
           Chalet Jaïa
         </h3>
         <p className="mt-3 text-sm leading-relaxed text-(--footer-fg)/70 max-w-sm">
-          Chalet chaleureux à Gérardmer, idéal pour se retrouver en famille ou entre amis, au cœur des Vosges.
+          {texts.tagline}
         </p>
       </div>
 
@@ -24,10 +71,10 @@ export default function Footer() {
         <ul className="mt-3 space-y-2 text-sm">
           <li>
             <a
-              href="/contact"
+              href={ROUTES.contact[lang]}
               className="hover:text-(--footer-fg) transition"
             >
-              Formulaire de contact
+              {texts.contactForm}
             </a>
           </li>
           <li>
@@ -43,7 +90,7 @@ export default function Footer() {
               >
                 f
               </span>
-              Suivez-nous sur Facebook
+              {texts.facebook}
             </a>
           </li>
           <li className="text-(--footer-fg)/70">
@@ -55,22 +102,22 @@ export default function Footer() {
       {/* Bloc Liens */}
       <div>
         <h3 className="text-sm font-semibold uppercase tracking-wider text-(--footer-fg)/70">
-          Navigation
+          {texts.navigation}
         </h3>
         <ul className="mt-3 space-y-2 text-sm">
           <li>
-            <a href="/galerie" className="hover:text-(--footer-fg) transition">
-              Galerie
+            <a href={ROUTES.gallery[lang]} className="hover:text-(--footer-fg) transition">
+              {texts.gallery}
             </a>
           </li>
           <li>
-            <a href="/tarifs" className="hover:text-(--footer-fg) transition">
-              Tarifs
+            <a href={ROUTES.pricing[lang]} className="hover:text-(--footer-fg) transition">
+              {texts.rates}
             </a>
           </li>
           <li>
-            <a href="/contact" className="hover:text-(--footer-fg) transition">
-              Nous contacter
+            <a href={ROUTES.contact[lang]} className="hover:text-(--footer-fg) transition">
+              {texts.contactUs}
             </a>
           </li>
         </ul>
@@ -85,18 +132,18 @@ export default function Footer() {
     <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-(--footer-fg)/60">
       <p>© {new Date().getFullYear()} Chalet Jaïa</p>
       <div className="flex gap-4">
-        <a href="/mentions-legales" className="hover:text-(--footer-fg) transition">
-          Mentions légales
+        <a href={ROUTES.legal[lang]} className="hover:text-(--footer-fg) transition">
+          {texts.legal}
         </a>
-        <a href="/politique-confidentialite" className="hover:text-(--footer-fg) transition">
-          Confidentialité
+        <a href={ROUTES.privacy[lang]} className="hover:text-(--footer-fg) transition">
+          {texts.privacy}
         </a>
         <a href="/admin" rel="nofollow" className="hover:text-(--footer-fg) transition">
-          Espace propriétaire
+          {texts.ownerArea}
         </a>
       </div>
       <p>
-        Site réalisé par{" "}
+        {texts.madeBy}{" "}
         <a
           href="https://alexisgrunyportfolio.vercel.app/"
           target="_blank"

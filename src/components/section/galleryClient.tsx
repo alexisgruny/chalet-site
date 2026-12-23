@@ -2,13 +2,73 @@
 
 import Image from "next/image";
 import { useMemo, useState } from "react";
-import { PHOTO_CATEGORIES, type GalleryPhoto, type PhotoCategory } from "@/lib/galleryDefaults";
+import {
+    CATEGORY_LABELS_EN,
+    PHOTO_CATEGORIES,
+    type GalleryPhoto,
+    type PhotoCategory,
+} from "@/lib/galleryDefaults";
+import type { Lang, Translations } from "@/lib/i18n";
 
 type Category = "Tout" | PhotoCategory;
 
 const categories: Category[] = ["Tout", ...PHOTO_CATEGORIES];
 
-export default function GalleryClient({ photos }: { photos: GalleryPhoto[] }) {
+const TEXTS: Translations<{
+    imageAlt: string;
+    title: string;
+    intro: string;
+    filters: string;
+    photo: string;
+    photos: string;
+    scrollHint: string;
+    filterByRoom: string;
+    category: (category: Category) => string;
+    openPhoto: string;
+    lightbox: string;
+    previous: string;
+    next: string;
+    closeGallery: string;
+    close: string;
+}> = {
+    fr: {
+        imageAlt: "Galerie — Chalet Jaïa",
+        title: "Photos du Chalet Jaïa",
+        intro: "Découvrez le Chalet Jaïa pièce par pièce : séjour, cuisine, chambres et espaces de vie.",
+        filters: "Filtres de la galerie",
+        photo: "photo",
+        photos: "photos",
+        scrollHint: "Faites défiler les filtres →",
+        filterByRoom: "Filtrer les photos par pièce",
+        category: (category) => category,
+        openPhoto: "Ouvrir la photo",
+        lightbox: "Galerie agrandie",
+        previous: "Photo précédente",
+        next: "Photo suivante",
+        closeGallery: "Fermer la galerie",
+        close: "Fermer",
+    },
+    en: {
+        imageAlt: "Gallery — Chalet Jaïa",
+        title: "Photos of Chalet Jaïa",
+        intro: "Explore Chalet Jaïa room by room: living room, kitchen, bedrooms and living spaces.",
+        filters: "Gallery filters",
+        photo: "photo",
+        photos: "photos",
+        scrollHint: "Scroll through the filters →",
+        filterByRoom: "Filter photos by room",
+        category: (category) => (category === "Tout" ? "All" : CATEGORY_LABELS_EN[category]),
+        openPhoto: "Open photo",
+        lightbox: "Enlarged gallery",
+        previous: "Previous photo",
+        next: "Next photo",
+        closeGallery: "Close gallery",
+        close: "Close",
+    },
+};
+
+export default function GalleryClient({ photos, lang }: { photos: GalleryPhoto[]; lang: Lang }) {
+    const texts = TEXTS[lang];
     const [active, setActive] = useState<Category>("Tout");
     const [openIndex, setOpenIndex] = useState<number | null>(null);
 
@@ -32,7 +92,7 @@ export default function GalleryClient({ photos }: { photos: GalleryPhoto[] }) {
                 <div className="relative h-[40vh] min-h-[320px] w-full">
                     <Image
                         src="/images/chalet/salon/salon1.jpeg"
-                        alt="Galerie — Chalet Jaïa"
+                        alt={texts.imageAlt}
                         fill
                         priority
                         className="object-cover"
@@ -43,10 +103,10 @@ export default function GalleryClient({ photos }: { photos: GalleryPhoto[] }) {
                         <div className="container-section pb-8 space-y-4">
                             <div className="space-y-2">
                                 <h1 className="text-3xl md:text-5xl font-bold text-white">
-                                    Photos du Chalet Jaïa
+                                    {texts.title}
                                 </h1>
                                 <p className="text-white/85 text-lg">
-                                    Découvrez le Chalet Jaïa pièce par pièce : séjour, cuisine, chambres et espaces de vie.
+                                    {texts.intro}
                                 </p>
                             </div>
                         </div>
@@ -54,17 +114,17 @@ export default function GalleryClient({ photos }: { photos: GalleryPhoto[] }) {
                 </div>
             </section>
 
-            <section className="bg-[#EBE2D6] py-5 sm:py-6" aria-label="Filtres de la galerie">
+            <section className="bg-[#EBE2D6] py-5 sm:py-6" aria-label={texts.filters}>
                 <div className="container-section">
                     <div className="flex items-center justify-between gap-4 mb-3">
                         <p className="text-sm font-semibold text-[#3a4b3c]">
-                            {filtered.length} {filtered.length === 1 ? "photo" : "photos"}
+                            {filtered.length} {filtered.length === 1 ? texts.photo : texts.photos}
                         </p>
-                        <p className="text-xs text-[#3a4b3c]/60 md:hidden">Faites défiler les filtres →</p>
+                        <p className="text-xs text-[#3a4b3c]/60 md:hidden">{texts.scrollHint}</p>
                     </div>
                     <div
                         role="group"
-                        aria-label="Filtrer les photos par pièce"
+                        aria-label={texts.filterByRoom}
                         className="flex gap-2 overflow-x-auto pb-2 md:flex-wrap md:overflow-visible"
                     >
                         {categories.filter((c) => c === "Tout" || photos.some((p) => p.category === c)).map((c) => (
@@ -79,7 +139,7 @@ export default function GalleryClient({ photos }: { photos: GalleryPhoto[] }) {
                                         : "bg-white text-[#3a4b3c] hover:bg-[#3a4b3c]/10"
                                     }`}
                             >
-                                {c}
+                                {texts.category(c)}
                             </button>
                         ))}
                     </div>
@@ -95,7 +155,7 @@ export default function GalleryClient({ photos }: { photos: GalleryPhoto[] }) {
                         <button
                             onClick={() => open(0)}
                             className="relative overflow-hidden rounded-2xl h-[320px] md:h-[520px] group"
-                            aria-label="Ouvrir la photo"
+                            aria-label={texts.openPhoto}
                         >
                             <Image
                                 src={filtered[0].src}
@@ -115,7 +175,7 @@ export default function GalleryClient({ photos }: { photos: GalleryPhoto[] }) {
                                     key={idx}
                                     onClick={() => open(idx)}
                                     className="relative overflow-hidden rounded-2xl h-[156px] md:h-[252px] group"
-                                    aria-label="Ouvrir la photo"
+                                    aria-label={texts.openPhoto}
                                 >
                                     <Image
                                         src={filtered[idx].src}
@@ -140,7 +200,7 @@ export default function GalleryClient({ photos }: { photos: GalleryPhoto[] }) {
                                 key={`${p.src}-${i}`}
                                 onClick={() => open(realIndex)}
                                 className="relative aspect-square overflow-hidden rounded-2xl group"
-                                aria-label="Ouvrir la photo"
+                                aria-label={texts.openPhoto}
                             >
                                 <Image
                                     src={p.src}
@@ -163,7 +223,7 @@ export default function GalleryClient({ photos }: { photos: GalleryPhoto[] }) {
                     className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
                     role="dialog"
                     aria-modal="true"
-                    aria-label="Galerie agrandie"
+                    aria-label={texts.lightbox}
                     onClick={close}
                 >
                     <div
@@ -187,24 +247,24 @@ export default function GalleryClient({ photos }: { photos: GalleryPhoto[] }) {
                             <div className="flex gap-2 justify-center sm:justify-end flex-shrink-0">
                                 <button
                                     onClick={prev}
-                                    aria-label="Photo précédente"
+                                    aria-label={texts.previous}
                                     className="flex-1 sm:flex-none px-5 py-3 rounded-lg bg-white/10 hover:bg-white/20 text-lg"
                                 >
                                     ←
                                 </button>
                                 <button
                                     onClick={next}
-                                    aria-label="Photo suivante"
+                                    aria-label={texts.next}
                                     className="flex-1 sm:flex-none px-5 py-3 rounded-lg bg-white/10 hover:bg-white/20 text-lg"
                                 >
                                     →
                                 </button>
                                 <button
                                     onClick={close}
-                                    aria-label="Fermer la galerie"
+                                    aria-label={texts.closeGallery}
                                     className="flex-1 sm:flex-none px-5 py-3 rounded-lg bg-white/10 hover:bg-white/20 text-sm font-medium"
                                 >
-                                    Fermer
+                                    {texts.close}
                                 </button>
                             </div>
                         </div>

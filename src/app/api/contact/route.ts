@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isIP } from "node:net";
 import { Resend } from "resend";
+import type { Lang, Translations } from "@/lib/i18n";
 
 // Process-local rate limiting is best-effort; use shared storage when scaling instances.
 const rateMap = new Map<string, { count: number; resetAt: number }>();
@@ -31,6 +32,56 @@ function isRateLimited(ip: string): boolean {
   return false;
 }
 
+// ── Textes renvoyés au visiteur ────────────────────────────────────────────
+const MESSAGES = {
+  fr: {
+    invalidForm: "Le formulaire est invalide.",
+    nameRequired: "Le nom est requis.",
+    emailRequired: "L'email est requis.",
+    emailInvalid: "Email invalide.",
+    messageRequired: "Le message est requis.",
+    nameTooLong: "Nom trop long.",
+    emailTooLong: "Email trop long.",
+    phoneTooLong: "Téléphone trop long.",
+    messageTooLong: "Message trop long (3 000 caractères max).",
+    arrivalInvalid: "Date d'arrivée invalide.",
+    departureInvalid: "Date de départ invalide.",
+    datesOrder: "La date de départ doit être après la date d'arrivée.",
+    guestsInvalid: "Le nombre de voyageurs doit être compris entre 1 et 6.",
+    rateLimited: "Trop de tentatives. Réessayez dans une minute.",
+    tooLarge: "Le formulaire est trop volumineux.",
+    badFormat: "Le format de la requête est invalide.",
+    badJson: "La requête JSON est invalide.",
+    serverConfig: "Erreur de configuration serveur.",
+    sendFailed: "Erreur lors de l'envoi. Réessayez plus tard.",
+    sent: "Message envoyé avec succès.",
+  },
+  en: {
+    invalidForm: "The form is not valid.",
+    nameRequired: "Please enter your name.",
+    emailRequired: "Please enter your email address.",
+    emailInvalid: "This email address is not valid.",
+    messageRequired: "Please enter a message.",
+    nameTooLong: "Your name is too long.",
+    emailTooLong: "Your email address is too long.",
+    phoneTooLong: "Your phone number is too long.",
+    messageTooLong: "Your message is too long (3,000 characters max).",
+    arrivalInvalid: "The arrival date is not valid.",
+    departureInvalid: "The departure date is not valid.",
+    datesOrder: "The departure date must be after the arrival date.",
+    guestsInvalid: "The number of guests must be between 1 and 6.",
+    rateLimited: "Too many attempts. Please try again in a minute.",
+    tooLarge: "The form is too large.",
+    badFormat: "The request format is not valid.",
+    badJson: "The request is not valid JSON.",
+    serverConfig: "Server configuration error.",
+    sendFailed: "Your message could not be sent. Please try again later.",
+    sent: "Your message has been sent.",
+  },
+} satisfies Translations<Record<string, string>>;
+
+type Messages = Record<keyof (typeof MESSAGES)["fr"], string>;
+
 // ── Types ──────────────────────────────────────────────────────────────────
 interface ContactPayload {
   name: string;
@@ -42,9 +93,9 @@ interface ContactPayload {
   message: string;
 }
 
-function validate(data: unknown): { payload?: ContactPayload; error?: string } {
+function validate(data: unknown, messages: Messages): { payload?: ContactPayload; error?: string } {
   if (!data || typeof data !== "object" || Array.isArray(data)) {
-    return { error: "Le formulaire est invalide." };
+    return { error: messages.invalidForm };
   }
 
   const fields = data as Record<string, unknown>;
@@ -52,7 +103,7 @@ function validate(data: unknown): { payload?: ContactPayload; error?: string } {
   for (const field of stringFields) {
     const value = fields[field];
     if (value !== undefined && typeof value !== "string") {
-      return { error: "Le formulaire est invalide." };
+      return { error: messages.invalidForm };
     }
   }
 
@@ -64,22 +115,22 @@ function validate(data: unknown): { payload?: ContactPayload; error?: string } {
   const departure = (fields.departure as string | undefined)?.trim() || undefined;
   const guests = (fields.guests as string | undefined)?.trim() || undefined;
 
-  if (!name) return { error: "Le nom est requis." };
-  if (!email) return { error: "L'email est requis." };
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return { error: "Email invalide." };
-  if (!message) return { error: "Le message est requis." };
-  if (name.length > 100) return { error: "Nom trop long." };
-  if (email.length > 254) return { error: "Email trop long." };
-  if (phone && phone.length > 30) return { error: "Téléphone trop long." };
-  if (message.length > 3000) return { error: "Message trop long (3 000 caractères max)." };
+  if (!name) return { error: messages.nameRequired };
+  if (!email) return { error: messages.emailRequired };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return { error: messages.emailInvalid };
+  if (!message) return { error: messages.messageRequired };
+  if (name.length > 100) return { error: messages.nameTooLong };
+  if (email.length > 254) return { error: messages.emailTooLong };
+  if (phone && phone.length > 30) return { error: messages.phoneTooLong };
+  if (message.length > 3000) return { error: messages.messageTooLong };
 
-  if (arrival && !isCalendarDate(arrival)) return { error: "Date d'arrivée invalide." };
-  if (departure && !isCalendarDate(departure)) return { error: "Date de départ invalide." };
+  if (arrival && !isCalendarDate(arrival)) return { error: messages.arrivalInvalid };
+  if (departure && !isCalendarDate(departure)) return { error: messages.departureInvalid };
   if (arrival && departure && departure <= arrival) {
-    return { error: "La date de départ doit être après la date d'arrivée." };
+    return { error: messages.datesOrder };
   }
   if (guests && !/^[1-6]$/.test(guests)) {
-    return { error: "Le nombre de voyageurs doit être compris entre 1 et 6." };
+    return { error: messages.guestsInvalid };
   }
 
   return { payload: { name, email, phone, arrival, departure, guests, message } };
@@ -127,11 +178,15 @@ async function readRequestBody(
 }
 
 export async function POST(req: NextRequest) {
+  // Langue dans l'URL plutôt que dans le corps : elle est connue même si le formulaire est illisible.
+  const lang: Lang = req.nextUrl.searchParams.get("lang") === "en" ? "en" : "fr";
+  const messages: Messages = MESSAGES[lang];
+
   const forwardedIp = req.headers.get("x-real-ip")?.trim();
   const ip = forwardedIp && isIP(forwardedIp) ? forwardedIp : "unknown";
   if (isRateLimited(ip)) {
     return NextResponse.json(
-      { success: false, message: "Trop de tentatives. Réessayez dans une minute." },
+      { success: false, message: messages.rateLimited },
       { status: 429, headers: { "Retry-After": "60" } }
     );
   }
@@ -139,14 +194,14 @@ export async function POST(req: NextRequest) {
   const contentLength = Number(req.headers.get("content-length") ?? 0);
   if (contentLength > MAX_REQUEST_BYTES) {
     return NextResponse.json(
-      { success: false, message: "Le formulaire est trop volumineux." },
+      { success: false, message: messages.tooLarge },
       { status: 413 }
     );
   }
 
   if (!req.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
     return NextResponse.json(
-      { success: false, message: "Le format de la requête est invalide." },
+      { success: false, message: messages.badFormat },
       { status: 415 }
     );
   }
@@ -156,22 +211,22 @@ export async function POST(req: NextRequest) {
     const requestBody = await readRequestBody(req);
     if (requestBody.tooLarge) {
       return NextResponse.json(
-        { success: false, message: "Le formulaire est trop volumineux." },
+        { success: false, message: messages.tooLarge },
         { status: 413 }
       );
     }
     body = JSON.parse(requestBody.text);
   } catch {
     return NextResponse.json(
-      { success: false, message: "La requête JSON est invalide." },
+      { success: false, message: messages.badJson },
       { status: 400 }
     );
   }
 
-  const validation = validate(body);
+  const validation = validate(body, messages);
   if (validation.error || !validation.payload) {
     return NextResponse.json(
-      { success: false, message: validation.error ?? "Le formulaire est invalide." },
+      { success: false, message: validation.error ?? messages.invalidForm },
       { status: 400 }
     );
   }
@@ -183,7 +238,7 @@ export async function POST(req: NextRequest) {
   if (!apiKey || !contactEmail || !fromEmail) {
     console.error("Missing env: RESEND_API_KEY, CONTACT_EMAIL, or RESEND_FROM_EMAIL");
     return NextResponse.json(
-      { success: false, message: "Erreur de configuration serveur." },
+      { success: false, message: messages.serverConfig },
       { status: 500 }
     );
   }
@@ -195,12 +250,12 @@ export async function POST(req: NextRequest) {
       to: contactEmail,
       replyTo: payload.email,
       subject: `Nouvelle demande de ${payload.name.replace(/[\r\n]+/g, " ")}`,
-      text: buildEmailText(payload),
+      text: buildEmailText(payload, lang),
     });
     if (sendError) {
       console.error("Erreur envoi email :", sendError);
       return NextResponse.json(
-        { success: false, message: "Erreur lors de l'envoi. Réessayez plus tard." },
+        { success: false, message: messages.sendFailed },
         { status: 500 }
       );
     }
@@ -209,8 +264,7 @@ export async function POST(req: NextRequest) {
       const { error: confirmationError } = await resend.emails.send({
         from: fromEmail,
         to: payload.email,
-        subject: "Nous avons bien reçu votre message — Chalet Jaïa",
-        text: buildConfirmationText(payload.name),
+        ...buildConfirmation(payload.name, lang),
       });
       if (confirmationError) {
         console.error("Erreur email confirmation :", confirmationError);
@@ -221,16 +275,17 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     console.error("Erreur envoi email :", err);
     return NextResponse.json(
-      { success: false, message: "Erreur lors de l'envoi. Réessayez plus tard." },
+      { success: false, message: messages.sendFailed },
       { status: 500 }
     );
   }
 
-  return NextResponse.json({ success: true, message: "Message envoyé avec succès." });
+  return NextResponse.json({ success: true, message: messages.sent });
 }
 
 // ── Helper ─────────────────────────────────────────────────────────────────
-function buildEmailText(data: ContactPayload): string {
+/** Email au propriétaire, toujours en français. */
+function buildEmailText(data: ContactPayload, lang: Lang): string {
   return [
     `Nom      : ${data.name}`,
     `Email    : ${data.email}`,
@@ -238,6 +293,7 @@ function buildEmailText(data: ContactPayload): string {
     data.arrival   ? `Arrivée  : ${data.arrival}`  : null,
     data.departure ? `Départ   : ${data.departure}` : null,
     data.guests    ? `Voyageurs: ${data.guests}`   : null,
+    lang === "en"  ? "Langue   : anglais (demande envoyée depuis la version anglaise du site)" : null,
     "",
     `Message  :\n${data.message}`,
   ]
@@ -245,8 +301,23 @@ function buildEmailText(data: ContactPayload): string {
     .join("\n");
 }
 
-function buildConfirmationText(name: string): string {
-  return [
+function buildConfirmation(name: string, lang: Lang): { subject: string; text: string } {
+  if (lang === "en") {
+    return {
+      subject: "We have received your message — Chalet Jaïa",
+      text: [
+        `Hello ${name},`,
+        "",
+        "We have received your message and will reply within 24 hours.",
+        "",
+        "See you soon,",
+        "The Chalet Jaïa team",
+        "chaletjaia@gmail.com",
+      ].join("\n"),
+    };
+  }
+
+  const text = [
     `Bonjour ${name},`,
     "",
     "Nous avons bien reçu votre message et vous répondrons dans les 24 heures.",
@@ -255,4 +326,5 @@ function buildConfirmationText(name: string): string {
     "L'équipe Chalet Jaïa",
     "chaletjaia@gmail.com",
   ].join("\n");
+  return { subject: "Nous avons bien reçu votre message — Chalet Jaïa", text };
 }
